@@ -154,7 +154,10 @@ oc() {
     shift 2>/dev/null || true
     case "$cmd" in
         start|up)
-            oc_proxy_start
+            case "$JOE_ENV" in 
+                GIT-BASH) python "$ssot/modules/opencode/bedrock_mantle_proxy.py" ;;
+                *)        oc_proxy_start ;;
+            esac
             ;;
         stop|down)
             oc_proxy_stop

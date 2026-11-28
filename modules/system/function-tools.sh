@@ -144,7 +144,7 @@ mv_pattern() {
 
 
 
-wa() {
+video_ex() {
     ffmpeg -hide_banner -stats \
         -i "$1" \
         -vf scale=-2:480 \
