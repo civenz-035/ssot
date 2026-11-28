@@ -50,9 +50,13 @@ random_core() {
         esac
     done
 
-    # PID-scoped state directory (shared across subshells, isolated per session)
-    local state_dir="$HOME/tmp_rc/.rc_state_$$"
-    [[ ! -d "$state_dir" ]] && mkdir -m 700 -p "$state_dir" 2>/dev/null
+    # PID-scoped state directory in ephemeral temp (auto-pruned, avoids ~/tmp_rc bloat)
+    local _rc_base="${TMPDIR:-/tmp}/ssot_rc_${USER:-u}"
+    local state_dir="${_rc_base}/.rc_state_$$"
+    if [[ ! -d "$state_dir" ]]; then
+        mkdir -m 700 -p "$state_dir" 2>/dev/null
+        (find "$_rc_base" -maxdepth 1 -name '.rc_state_*' -mmin +120 -exec rm -rf {} + 2>/dev/null &) 2>/dev/null
+    fi
 
     local selected=""
 

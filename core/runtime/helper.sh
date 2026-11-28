@@ -456,7 +456,10 @@ find_unsource_func() {
 
     # portable: ใช้ command substitution + here-string (bash+zsh compatible)
     local _results
-    _results=$(\grep -RlE "$_pat" "$search_dir" 2>/dev/null | sort)
+    _results=$(\grep -RlE \
+        --exclude-dir=.git --exclude-dir=node_modules --exclude-dir=.cache --exclude-dir=backups \
+        --include='*.sh' --include='*.zsh' --include='*.bash' \
+        "$_pat" "$search_dir" 2>/dev/null | sort)
 
     local -a matches
     matches=()

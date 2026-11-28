@@ -71,7 +71,7 @@ if [[ -d "$NVM_DIR" ]]; then
         npx()  { _load_nvm && npx "$@"; }
     else
         [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
-        nvm use default >/dev/null 2>&1 || true
+        command -v node >/dev/null 2>&1 || nvm use default >/dev/null 2>&1 || true
     fi
 fi
 

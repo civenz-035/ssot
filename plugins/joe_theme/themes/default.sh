@@ -279,9 +279,9 @@ EOF
     done
 }
 
-# Alias & Function สะดวกสำหรับปรับแต่งทันทีจาก Terminal
+# Function สะดวกสำหรับปรับแต่งทันทีจาก Terminal (ห้ามตั้ง alias ชื่อเดียวกับฟังก์ชัน)
+unalias tdc 2>/dev/null || true
 tdc() { theme_default_config "$@"; }
-alias tdc='theme_default_config'
 
 # 3. ฟังก์ชันตรวจสอบ Git Branch แบบไม่หน่วงเครื่อง (Lightweight Git Status)
 _git_prompt() {
