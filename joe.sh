@@ -33,7 +33,9 @@ if ! typeset -f _check >/dev/null 2>&1; then
 fi
 
 # ── Step 1: Detect JOE_ENV (respects existing JOE_ENV pinned in ~/.env) ──
-export JOE_ENV="$(_check_ -j 2>/dev/null)"
+if [[ -z "${JOE_ENV:-}" ]]; then
+    export JOE_ENV="$(_check_ -j 2>/dev/null)"
+fi
 
 # ── Step 2: CRLF Self-Heal (protects against Windows/Syncthing CRLF injection) ──
 crlf() {
@@ -189,7 +191,7 @@ alias epp='refresh_shell -e'
 # ── Step 6: Startup Execution (silent — p10k instant-prompt safe) ──
 ssot_load "${LOAD_LIST:-}"
 {
-    unbinding -a g
+    unalias g 2>/dev/null || true
     pf "${AI_PROFILE:-mom}"
     case "$JOE_ENV" in
         TERMUX|MUMU|OPPO) rc_delete ;;

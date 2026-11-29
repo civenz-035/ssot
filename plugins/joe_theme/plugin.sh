@@ -16,7 +16,12 @@ _joe_paint() {
 }
 
 theme_switch() {
-    local t="${1:-a}"
+    local clear_screen=0
+    if [[ "$1" == "-c" || "$1" == "--clear" ]]; then
+        clear_screen=1
+        shift
+    fi
+    local t="${1:-default}"
     local file="$_JOE_THEME_DIR/${t}.sh"
     if [[ ! -f "$file" ]]; then
         printf '%s theme not found: %s\n' "$(_joe_paint 203 '[joe_theme]')" "$t" >&2
@@ -24,14 +29,16 @@ theme_switch() {
             "$(ls "$_JOE_THEME_DIR" 2>/dev/null | sed 's/\.sh$//' | tr '\n' ' ')" >&2
         return 1
     fi
-    unset PS1; clear; source "$file"
+    unset PS1
+    (( clear_screen )) && clear
+    source "$file"
 }
 
 
-alias ta='theme_switch a'
-alias tb='theme_switch b'
-alias tc='theme_switch c'
-alias td='theme_switch default'
-alias te='theme_switch e'
-alias tf='theme_switch f'
+alias ta='theme_switch -c a'
+alias tb='theme_switch -c b'
+alias tc='theme_switch -c c'
+alias td='theme_switch -c default'
+alias te='theme_switch -c e'
+alias tf='theme_switch -c f'
 theme_switch default

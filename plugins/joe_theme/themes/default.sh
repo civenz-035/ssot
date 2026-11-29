@@ -292,7 +292,10 @@ _git_prompt() {
         local branch
         branch=$(git branch --show-current 2>/dev/null)
         if [ -n "$branch" ]; then
-            if [ -n "$(git status --porcelain 2>/dev/null)" ]; then
+            # Fast-path: On WSL /mnt/* (Windows NTFS mounts), skip slow porcelain disk walk
+            if [[ "$PWD" == /mnt/* ]]; then
+                psc 82 b " 🌿 ${branch}"
+            elif [ -n "$(git status --porcelain -uno 2>/dev/null)" ]; then
                 psc y b " 🌿 ${branch}*"
             else
                 psc 82 b " 🌿 ${branch}"

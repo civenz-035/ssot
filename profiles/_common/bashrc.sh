@@ -55,24 +55,18 @@ if [[ $- == *i* && -f "$HOME/.local/share/blesh/ble.sh" && -z "${BLE_VERSION-}" 
     esac
 fi
 
-# ── 5. Node Version Manager (NVM) ──
+# ── 5. Node Version Manager (NVM) — Universal Lazy-Load for Instant Startup ──
 export NVM_DIR="$HOME/.nvm"
 if [[ -d "$NVM_DIR" ]]; then
-    if [[ "${JOE_ENV:-}" == "GIT-BASH" ]]; then
-        # Lazy-load NVM on Windows Git Bash for instant startup
-        _load_nvm() {
-            unset -f nvm node npm npx _load_nvm 2>/dev/null
-            [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
-            [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"
-        }
-        nvm()  { _load_nvm && nvm "$@"; }
-        node() { _load_nvm && node "$@"; }
-        npm()  { _load_nvm && npm "$@"; }
-        npx()  { _load_nvm && npx "$@"; }
-    else
+    _load_nvm() {
+        unset -f nvm node npm npx _load_nvm 2>/dev/null
         [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
-        command -v node >/dev/null 2>&1 || nvm use default >/dev/null 2>&1 || true
-    fi
+        [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"
+    }
+    nvm()  { _load_nvm && nvm "$@"; }
+    node() { _load_nvm && node "$@"; }
+    npm()  { _load_nvm && npm "$@"; }
+    npx()  { _load_nvm && npx "$@"; }
 fi
 
 # ── 6. Global Environment Manager (~/.local/bin/env -> ~/.env & ~/.env.secret) ──

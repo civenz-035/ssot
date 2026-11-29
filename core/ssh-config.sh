@@ -2,7 +2,6 @@
 # ============================================================
 # ssh-config.sh — Multi-node Infrastructure (SSH · CONFIGURATIONs)
 # ============================================================
-_C -f cb_copy
 
 #-- all device environment variable from 00-env.sh
 

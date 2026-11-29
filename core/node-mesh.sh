@@ -30,13 +30,17 @@ export SSH_WSL2_PORT=2223
 # ============================================================
 if command -v tailscale >/dev/null 2>&1; then
     export TAILSCALE_BIN="tailscale"
-    if [[ "${JOE_ENV:-}" != "GIT-BASH" ]]; then
-        export TAILSCALE_STATUS="$(tailscale status 2>/dev/null || echo "tailscale not running")"
-        export TAILSCALE_IP="$(tailscale ip -4 2>/dev/null || echo "tailscale not running")"
-    else
-        export TAILSCALE_STATUS="available"
-        export TAILSCALE_IP="100.69.181.45"
-    fi
+    export TAILSCALE_STATUS="available"
+    case "${JOE_ENV:-}" in
+        WSL2)     export TAILSCALE_IP="${TAILSCALE_IP:-100.93.45.16}" ;;
+        WSL)      export TAILSCALE_IP="${TAILSCALE_IP:-100.80.195.120}" ;;
+        GIT-BASH) export TAILSCALE_IP="${TAILSCALE_IP:-100.69.181.45}" ;;
+        TERMUX)   export TAILSCALE_IP="${TAILSCALE_IP:-100.110.26.16}" ;;
+        MUMU)     export TAILSCALE_IP="${TAILSCALE_IP:-100.100.176.94}" ;;
+        OPPO)     export TAILSCALE_IP="${TAILSCALE_IP:-100.82.29.18}" ;;
+        REDMI)    export TAILSCALE_IP="${TAILSCALE_IP:-100.90.69.112}" ;;
+        *)        export TAILSCALE_IP="${TAILSCALE_IP:-available}" ;;
+    esac
 else
     export TAILSCALE_STATUS="tailscale not running"
     export TAILSCALE_IP="tailscale not running"
