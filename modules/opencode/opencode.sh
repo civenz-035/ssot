@@ -9,12 +9,22 @@ export BEDROCK_PROXY_HOST="${BEDROCK_PROXY_HOST:-127.0.0.1}"
 export BEDROCK_PROXY_PORT="${BEDROCK_PROXY_PORT:-4098}"
 
 _oc_get_python() {
-    if command -v python3 &>/dev/null; then
-        echo "python3"
-    elif command -v python &>/dev/null; then
-        echo "python"
+    if [[ "${OSTYPE:-}" == "msys" || "${OSTYPE:-}" == "cygwin" || "${JOE_ENV:-}" == "GIT-BASH" ]]; then
+        if command -v python &>/dev/null; then
+            echo "python"
+        elif command -v python3 &>/dev/null; then
+            echo "python3"
+        else
+            echo ""
+        fi
     else
-        echo ""
+        if command -v python3 &>/dev/null; then
+            echo "python3"
+        elif command -v python &>/dev/null; then
+            echo "python"
+        else
+            echo ""
+        fi
     fi
 }
 
@@ -37,6 +47,17 @@ _oc_proxy_script() {
 
 _oc_log_file() {
     echo "${HOME}/.aws/bedrock_proxy.log"
+}
+
+# Convert MSYS/Cygwin path to Windows path (C:/...) for Windows python.exe
+# On non-Windows envs, returns the path unchanged.
+_oc_to_win_path() {
+    local p="${1:-}"
+    if command -v cygpath &>/dev/null; then
+        cygpath -m "$p"
+    else
+        echo "$p"
+    fi
 }
 
 oc_proxy_status() {
@@ -90,11 +111,13 @@ oc_proxy_start() {
     : > "$log_file"
 
     echo "Starting Bedrock Mantle Proxy on ${BEDROCK_PROXY_HOST}:${BEDROCK_PROXY_PORT}..."
-    if [[ "${OSTYPE:-}" == "msys" || "${OSTYPE:-}" == "cygwin" || "${JOE_ENV:-}" == "GIT-BASH" ]]; then
-        cmd //c "start \"\" /b $py \"$script\"" 2>/dev/null
-    else
-        nohup "$py" "$script" > "$log_file" 2>&1 &
-    fi
+    (
+        cd "${HOME}" 2>/dev/null || true
+        local win_script win_log
+        win_script="$(_oc_to_win_path "$script")"
+        win_log="$(_oc_to_win_path "$log_file")"
+        nohup "$py" "$win_script" > "$win_log" 2>&1 &
+    )
 
     local count=0
     while (( count < 10 )); do
@@ -116,12 +139,54 @@ oc_proxy_start() {
 }
 
 oc_proxy_stop() {
+    local host="${BEDROCK_PROXY_HOST:-127.0.0.1}"
+    local port="${BEDROCK_PROXY_PORT:-4098}"
+
+    # 1. Graceful shutdown via HTTP /shutdown endpoint (works on all envs)
+    curl -sf -m 2 "http://${host}:${port}/shutdown" &>/dev/null || true
+
+    # 2. Force kill any surviving process by port (Windows CIM Terminate)
     if [[ "${OSTYPE:-}" == "msys" || "${OSTYPE:-}" == "cygwin" || "${JOE_ENV:-}" == "GIT-BASH" ]]; then
-        powershell.exe -NoProfile -Command 'Get-Process -Name python -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -like "*bedrock_mantle_proxy*" } | Stop-Process -Force' 2>/dev/null
+        powershell.exe -NoProfile -Command "
+            \$pids = (Get-NetTCPConnection -LocalPort ${port} -ErrorAction SilentlyContinue).OwningProcess | Select-Object -Unique
+            foreach (\$pid in \$pids) {
+                Get-CimInstance Win32_Process -Filter ('ProcessId = ' + \$pid) -ErrorAction SilentlyContinue |
+                    Invoke-CimMethod -MethodName Terminate -ErrorAction SilentlyContinue | Out-Null
+            }
+        " 2>/dev/null || true
     else
-        pkill -f "bedrock_mantle_proxy" 2>/dev/null
+        # 3. Linux / WSL2: pkill by script name
+        pkill -f "bedrock_mantle_proxy" 2>/dev/null || true
+        # Also kill by port as fallback
+        if command -v fuser &>/dev/null; then
+            fuser -k "${port}/tcp" 2>/dev/null || true
+        fi
+        # WSL2: also kill Windows-side proxy if proxy was started from Windows
+        if { [[ -n "${WSL_DISTRO_NAME:-}" ]] || grep -qi microsoft /proc/version 2>/dev/null; } && \
+           command -v powershell.exe &>/dev/null; then
+            powershell.exe -NoProfile -Command "
+                \$pids = (Get-NetTCPConnection -LocalPort ${port} -ErrorAction SilentlyContinue).OwningProcess | Select-Object -Unique
+                foreach (\$pid in \$pids) {
+                    Get-CimInstance Win32_Process -Filter ('ProcessId = ' + \$pid) -ErrorAction SilentlyContinue |
+                        Invoke-CimMethod -MethodName Terminate -ErrorAction SilentlyContinue | Out-Null
+                }
+            " 2>/dev/null || true
+        fi
     fi
-    echo "Bedrock Mantle Proxy stopped."
+
+    # 4. Verify: poll until port is closed (max 2s)
+    local count=0
+    while (( count < 4 )); do
+        if ! curl -sf -m 1 "http://${host}:${port}/health" &>/dev/null; then
+            echo "Bedrock Mantle Proxy stopped."
+            return 0
+        fi
+        sleep 0.5
+        (( count++ ))
+    done
+
+    echo "Warning: Bedrock Mantle Proxy may still be running on port ${port}." >&2
+    return 1
 }
 
 oc_proxy_install() {
@@ -154,10 +219,7 @@ oc() {
     shift 2>/dev/null || true
     case "$cmd" in
         start|up)
-            case "$JOE_ENV" in 
-                GIT-BASH) python "$ssot/modules/opencode/bedrock_mantle_proxy.py" ;;
-                *)        oc_proxy_start ;;
-            esac
+            oc_proxy_start
             ;;
         stop|down)
             oc_proxy_stop

@@ -79,7 +79,18 @@ alias nodestatus='bash "${SSOT:-$HOME/ssot}/bootstrap/nodes/node-status.sh"'
 alias ns='bash "${SSOT:-$HOME/ssot}/bootstrap/nodes/node-status.sh"'
 alias ssh-audit='bash "${SSOT:-$HOME/ssot}/bootstrap/scripts/ssh_audit.sh"'
 
-# ── 6. External Companion Projects (codetrans & dice-simulator) ──
+# ── 6. AWS Management (SSOT-based) ──
+alias aws-clean='aws_profile_cleanup'
+alias aws-check='aws_profile_check'
+alias aws-setup='aws_profile_setup'
+alias aws-resources='aws_resource_check'
+
+# ── 7. Vault Integration ──
+# AWS secrets are managed via vault (~/ssot/bootstrap/vault/)
+# Workflow: vault set AWS_ACCESS_KEY_ID "value" → vault lock → git push
+alias vault='bash "${SSOT:-$HOME/ssot}/bootstrap/vault/ssot-vault.sh"'
+
+# ── 7. External Companion Projects (codetrans & dice-simulator) ──
 alias py='python3'
 export b2p_path="${CODETRANS_DIR:-$HOME/projects/codetrans}/codetrans.py"
 alias b2p='bash "${CODETRANS_DIR:-$HOME/projects/codetrans}/b2p.sh"'
