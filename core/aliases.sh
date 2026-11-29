@@ -57,7 +57,7 @@ alias repos='cn lg b "$SSOT"'
 alias envm='bash "${SSOT:-$HOME/ssot}/bin/env-manager.sh"'
 alias envmgr='bash "${SSOT:-$HOME/ssot}/bin/env-manager.sh"'
 alias ssotdb='bash "${SSOT:-$HOME/ssot}/bin/dashboard.sh"'
-alias db='bash "${SSOT:-$HOME/ssot}/bin/dashboard.sh"'
+alias dash_board='bash "${SSOT:-$HOME/ssot}/bin/dashboard.sh"'
 alias cltui='bash "${SSOT:-$HOME/ssot}/bin/dist-tui.sh"'
 
 # Mesh Sync (git across ssot nodes)
