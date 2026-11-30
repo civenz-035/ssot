@@ -260,16 +260,7 @@ del_c(){
 }
 
 
-wa() {
-    ffmpeg -hide_banner -stats \
-        -i "$1" \
-        -vf scale=-2:480 \
-        -c:v libx264 \
-        -preset veryfast \
-        -crf 28 \
-        -c:a aac -b:a 96k \
-        "${1%.*}_wa.mp4"
-}
+
 
 
 

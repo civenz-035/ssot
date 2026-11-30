@@ -21,6 +21,31 @@ Module: `~/ssot/modules/opencode/`
 pwsh -ExecutionPolicy Bypass -File ~/ssot/modules/opencode/install.ps1
 ```
 
+### Windows: ให้ proxy รันเองอัตโนมัติ (service-style)
+
+ติดตั้ง Scheduled Task `BedrockMantleProxy` (รันตอน logon, +10s) พร้อม supervisor
+ที่ restart proxy ให้เองถ้าตาย (backoff 5s → 5m):
+
+```powershell
+# ติดตั้ง + สตาร์ทเลย
+powershell -NoProfile -ExecutionPolicy Bypass -File ~/ssot/modules/opencode/install-proxy-service.ps1
+
+# ดูสถานะ / ถอนการติดตั้ง
+powershell ... -File ~/ssot/modules/opencode/install-proxy-service.ps1 -Status
+powershell ... -File ~/ssot/modules/opencode/install-proxy-service.ps1 -Remove
+```
+
+ไฟล์ที่เกี่ยวข้อง:
+
+| ไฟล์ | หน้าที่ |
+|---|---|
+| `proxy-service.ps1` | supervisor: sync script จาก SSOT → `~/.aws`, รัน `python`, restart อัตโนมัติ, กันรันซ้ำ (mutex), ไม่แย่ง port ถ้ามีตัวอื่น listen อยู่ |
+| `proxy-service.vbs` | ตัวเรียกแบบไม่มีหน้าต่าง console |
+| `install-proxy-service.ps1` | ติดตั้ง/ถอด Scheduled Task |
+
+Log: `~/.aws/bedrock_proxy.log` (proxy) · `~/.aws/bedrock_proxy_supervisor.log` (supervisor)
+Port อ่านจาก `BEDROCK_PROXY_PORT` (default `4098`)
+
 ### สำหรับ Linux / WSL / macOS (Bash)
 ```bash
 bash ~/ssot/modules/opencode/install.sh
