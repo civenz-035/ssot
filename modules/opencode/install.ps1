@@ -140,6 +140,54 @@ $ConfigContent = @"
           "name": "MiniMax M2.1"
         }
       }
+    },
+    "bedrock-mantle-us": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Bedrock Mantle US-East-1 (Local SigV4)",
+      "options": {
+        "baseURL": "http://127.0.0.1:4098/us-east-1/v1",
+        "apiKey": "sigv4-local"
+      },
+      "models": {
+        "qwen.qwen3-coder-480b-a35b-instruct": { "name": "Qwen 3 Coder 480B (Top Coding)" },
+        "qwen.qwen3-coder-next": { "name": "Qwen 3 Coder Next" },
+        "qwen.qwen3-coder-30b-a3b-instruct": { "name": "Qwen 3 Coder 30B (Fast)" },
+        "qwen.qwen3-235b-a22b-2507": { "name": "Qwen 3 235B" },
+        "qwen.qwen3-next-80b-a3b-instruct": { "name": "Qwen 3 Next 80B" },
+        "qwen.qwen3-32b": { "name": "Qwen 3 32B" },
+        "qwen.qwen3-vl-235b-a22b-instruct": { "name": "Qwen 3 VL 235B [VISION]" },
+        "deepseek.v3.2": { "name": "DeepSeek V3.2 (Latest)" },
+        "deepseek.v3.1": { "name": "DeepSeek V3.1" },
+        "moonshotai.kimi-k2.5": { "name": "Kimi K2.5 [VISION]" },
+        "moonshotai.kimi-k2-thinking": { "name": "Kimi K2 Thinking (Reasoning)" },
+        "openai.gpt-oss-120b": { "name": "GPT-OSS 120B (Flagship)" },
+        "openai.gpt-oss-20b": { "name": "GPT-OSS 20B (Fast)" },
+        "openai.gpt-oss-safeguard-120b": { "name": "GPT-OSS Safeguard 120B" },
+        "openai.gpt-oss-safeguard-20b": { "name": "GPT-OSS Safeguard 20B" },
+        "mistral.mistral-large-3-675b-instruct": { "name": "Mistral Large 3 675B [VISION]" },
+        "mistral.devstral-2-123b": { "name": "Devstral 2 123B (Code Specialist)" },
+        "mistral.magistral-small-2509": { "name": "Magistral Small 2509" },
+        "mistral.ministral-3-14b-instruct": { "name": "Ministral 3 14B" },
+        "mistral.ministral-3-8b-instruct": { "name": "Ministral 3 8B" },
+        "mistral.ministral-3-3b-instruct": { "name": "Ministral 3 3B" },
+        "mistral.voxtral-small-24b-2507": { "name": "Voxtral Small 24B" },
+        "mistral.voxtral-mini-3b-2507": { "name": "Voxtral Mini 3B" },
+        "google.gemma-3-27b-it": { "name": "Google Gemma 3 27B [VISION]" },
+        "google.gemma-3-12b-it": { "name": "Google Gemma 3 12B [VISION]" },
+        "google.gemma-3-4b-it": { "name": "Google Gemma 3 4B [VISION]" },
+        "nvidia.nemotron-super-3-120b": { "name": "NVIDIA Nemotron Super 3 120B" },
+        "nvidia.nemotron-nano-3-30b": { "name": "NVIDIA Nemotron Nano 3 30B" },
+        "nvidia.nemotron-nano-12b-v2": { "name": "NVIDIA Nemotron Nano 12B V2" },
+        "nvidia.nemotron-nano-9b-v2": { "name": "NVIDIA Nemotron Nano 9B V2" },
+        "zai.glm-5": { "name": "ZAI GLM-5" },
+        "zai.glm-4.7": { "name": "ZAI GLM-4.7" },
+        "zai.glm-4.7-flash": { "name": "ZAI GLM-4.7 Flash" },
+        "zai.glm-4.6": { "name": "ZAI GLM-4.6" },
+        "minimax.minimax-m2.5": { "name": "MiniMax M2.5" },
+        "minimax.minimax-m2.1": { "name": "MiniMax M2.1" },
+        "minimax.minimax-m2": { "name": "MiniMax M2" },
+        "writer.palmyra-vision-7b": { "name": "Writer Palmyra Vision 7B [VISION]" }
+      }
     }
   },
   "mcp": {

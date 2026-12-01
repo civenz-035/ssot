@@ -28,10 +28,11 @@ _patch_broken_openssl()
 import http.server
 import json
 import os
+import re
 import socketserver
 import urllib.error
 import urllib.request
-from typing import Optional
+from typing import Optional, Tuple
 
 import botocore.session
 from botocore.auth import SigV4Auth
@@ -41,9 +42,18 @@ REGION = os.environ.get("BEDROCK_MANTLE_REGION", "ap-southeast-2")
 ENDPOINT = f"https://bedrock-mantle.{REGION}.api.aws"
 HOST = os.environ.get("BEDROCK_PROXY_HOST", "127.0.0.1")
 PORT = int(os.environ.get("BEDROCK_PROXY_PORT", "4098"))
+_REGION_PREFIX_RE = re.compile(r"^/([a-z]{2}(?:-[a-z]+)+-\d+)(/.*)$")
 
 
-def _sign_headers(method: str, url: str, body: bytes, content_type: Optional[str]) -> dict:
+def _resolve_target(raw_path: str) -> Tuple[str, str]:
+    """Resolve (region, upstream_path) from request path, supporting /<region>/... prefix."""
+    m = _REGION_PREFIX_RE.match(raw_path)
+    if m:
+        return m.group(1), m.group(2).lstrip("/")
+    return REGION, raw_path.lstrip("/")
+
+
+def _sign_headers(method: str, url: str, body: bytes, content_type: Optional[str], region: str = REGION) -> dict:
     session = botocore.session.get_session()
     creds = session.get_credentials()
     if creds is None:
@@ -53,7 +63,7 @@ def _sign_headers(method: str, url: str, body: bytes, content_type: Optional[str
     if content_type:
         headers["Content-Type"] = content_type
     aws_req = AWSRequest(method=method, url=url, data=body, headers=headers)
-    SigV4Auth(frozen, "bedrock-mantle", REGION).add_auth(aws_req)
+    SigV4Auth(frozen, "bedrock-mantle", region).add_auth(aws_req)
     return dict(aws_req.headers)
 
 
@@ -74,7 +84,7 @@ class ProxyHandler(http.server.BaseHTTPRequestHandler):
 
     def do_GET(self):
         if self.path == "/health":
-            body = json.dumps({"status": "ok", "endpoint": ENDPOINT, "region": REGION}).encode("utf-8")
+            body = json.dumps({"status": "ok", "endpoint": ENDPOINT, "region": REGION, "multi_region": True}).encode("utf-8")
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(body)))
@@ -112,14 +122,12 @@ class ProxyHandler(http.server.BaseHTTPRequestHandler):
         self._forward_request("POST", body)
 
     def _forward_request(self, method: str, body: Optional[bytes]):
-        path = self.path
-        if path.startswith("/"):
-            path = path[1:]
-        target_url = f"{ENDPOINT}/{path}"
+        target_region, path = _resolve_target(self.path)
+        target_url = f"https://bedrock-mantle.{target_region}.api.aws/{path}"
 
         content_type = self.headers.get("Content-Type", "application/json" if body else None)
         try:
-            signed_headers = _sign_headers(method, target_url, body or b"", content_type)
+            signed_headers = _sign_headers(method, target_url, body or b"", content_type, region=target_region)
         except Exception as e:
             err_msg = json.dumps({"error": str(e)}).encode("utf-8")
             self.send_response(500)
