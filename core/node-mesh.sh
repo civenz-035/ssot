@@ -54,6 +54,7 @@ export TAILSCALE_IP_MUMU=100.100.176.94
 export TAILSCALE_IP_OPPO=100.82.29.18
 export TAILSCALE_IP_REDMI=100.90.69.112
 export TAILSCALE_IP_WSL2=100.93.45.16
+export TAILSCALE_IP_DICE_LAB=100.119.5.0
 
 # ============================================================
 # 3. DYNAMIC NODE REGISTRY LOADER

@@ -281,13 +281,15 @@ show_status() {
             local head dirty
             head="$(remote_git "$n" 'rev-parse --short HEAD' 2>/dev/null | tr -d '\r' | tail -1)"
             dirty="$(remote_git "$n" 'status --porcelain | wc -l' 2>/dev/null | tr -d '\r' | tail -1)"
-            if [[ -n "$head" ]]; then
-                if [[ "${dirty:-0}" -gt 0 ]]; then
+            if [[ -n "$head" && "$head" != "NO_REPO" ]]; then
+                if [[ "${dirty:-0}" =~ ^[0-9]+$ ]] && [[ "$dirty" -gt 0 ]]; then
                     c 214 b "online @ $head (${dirty} uncommitted)"
                 else
                     c 82 b "online @ $head (clean)"
                 fi
             else
+                # Reachable host without ~/ssot (e.g. a VPS that is only a
+                # deploy/SSH target). Not an error — just no repo to sync.
                 c 196 b "online, no repo"
             fi
         else
