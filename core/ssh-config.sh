@@ -25,6 +25,7 @@ ssh_() {
         wsl2|WSL2)                  ssh wsl2      "$@" ;;
         op|oppo|OPPO|o)             ssh oppo      "$@" ;;
         rd|redmi|REDMI)             ssh redmi     "$@" ;;
+        dl|dice-lab|DICE-LAB)       ssh dice-lab  "$@" ;;
         ax|a|ACODEX|A)              ssh -p 8021 root@termux "bash" "$@" ;;
         *) cn r b "usage ssh_ <host>"; return 1 ;;
     esac     
