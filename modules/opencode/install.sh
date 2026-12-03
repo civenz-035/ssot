@@ -164,9 +164,17 @@ else
 fi
 
 # ── 3. Deploy Proxy Script ──
-cp "${SCRIPT_DIR}/bedrock_mantle_proxy.py" "${AWS_DIR}/bedrock_mantle_proxy.py"
-chmod +x "${AWS_DIR}/bedrock_mantle_proxy.py"
-_ok "Deployed proxy script to ${AWS_DIR}/bedrock_mantle_proxy.py"
+PROXY_REPO_DIR="${BEDROCK_MANTLE_PROXY_DIR:-${HOME}/bedrock-mantle-proxy}"
+if [[ -f "${PROXY_REPO_DIR}/bedrock_mantle_proxy.py" ]]; then
+    cp "${PROXY_REPO_DIR}/bedrock_mantle_proxy.py" "${AWS_DIR}/bedrock_mantle_proxy.py"
+    chmod +x "${AWS_DIR}/bedrock_mantle_proxy.py"
+    _ok "Deployed proxy script to ${AWS_DIR}/bedrock_mantle_proxy.py"
+elif [[ -f "${AWS_DIR}/bedrock_mantle_proxy.py" ]]; then
+    _warn "Standalone repo not found at ${PROXY_REPO_DIR}; using existing ${AWS_DIR}/bedrock_mantle_proxy.py"
+else
+    _err "Proxy script not found at ${PROXY_REPO_DIR}/bedrock_mantle_proxy.py. Clone bedrock-mantle-proxy first."
+    exit 1
+fi
 
 # ── 4. Configure opencode.jsonc ──
 CONFIG_FILE="${CONFIG_DIR}/opencode.jsonc"

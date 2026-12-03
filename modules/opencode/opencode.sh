@@ -29,14 +29,14 @@ _oc_get_python() {
 }
 
 _oc_proxy_script() {
-    # Prefer SSOT env var (set by joe.sh), fallback to common paths
-    local ssot_dir="${SSOT:-${SSOT_PATH:-${HOME}/ssot}}"
-    local mod_script="${ssot_dir}/modules/opencode/bedrock_mantle_proxy.py"
+    # Prefer standalone repo (~/bedrock-mantle-proxy), fallback to cached ~/.aws script
+    local proxy_dir="${BEDROCK_MANTLE_PROXY_DIR:-${HOME}/bedrock-mantle-proxy}"
+    local repo_script="${proxy_dir}/bedrock_mantle_proxy.py"
     local cache_script="${HOME}/.aws/bedrock_mantle_proxy.py"
-    if [[ -f "$mod_script" ]]; then
-        # Always sync latest stdlib proxy from SSOT → cache (eliminates stale OpenSSL version)
+    if [[ -f "$repo_script" ]]; then
+        # Always sync latest stdlib proxy from standalone repo -> cache
         mkdir -p "${HOME}/.aws"
-        cp -f "$mod_script" "$cache_script" 2>/dev/null || true
+        cp -f "$repo_script" "$cache_script" 2>/dev/null || true
         echo "$cache_script"
     elif [[ -f "$cache_script" ]]; then
         echo "$cache_script"
@@ -203,8 +203,8 @@ oc_proxy_install() {
 
 # ── CLI Wrapper (bedrock-cli) ──────────────────────────────────
 _oc_bedrock_cli() {
-    local ssot_dir="${SSOT:-${SSOT_PATH:-${HOME}/ssot}}"
-    local cli_script="${ssot_dir}/modules/opencode/bedrock-cli.sh"
+    local proxy_dir="${BEDROCK_MANTLE_PROXY_DIR:-${HOME}/bedrock-mantle-proxy}"
+    local cli_script="${proxy_dir}/bedrock-cli.sh"
     if [[ ! -f "$cli_script" ]]; then
         echo "Error: bedrock-cli.sh not found at $cli_script" >&2
         return 1
@@ -299,9 +299,9 @@ export BEDROCK_PROXY_URL="http://${BEDROCK_PROXY_HOST}:${BEDROCK_PROXY_PORT}"
 EOF
 
     # Add bedrock-cli to PATH if available
-    local ssot_dir="${SSOT:-${SSOT_PATH:-${HOME}/ssot}}"
-    if [[ -f "${ssot_dir}/modules/opencode/bedrock-cli.sh" ]]; then
-        echo "export BEDROCK_CLI=\"${ssot_dir}/modules/opencode/bedrock-cli.sh\""
+    local proxy_dir="${BEDROCK_MANTLE_PROXY_DIR:-${HOME}/bedrock-mantle-proxy}"
+    if [[ -f "${proxy_dir}/bedrock-cli.sh" ]]; then
+        echo "export BEDROCK_CLI=\"${proxy_dir}/bedrock-cli.sh\""
         echo "# CLI: bash \$BEDROCK_CLI \"your prompt\""
     fi
 }

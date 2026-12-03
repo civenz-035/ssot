@@ -57,9 +57,17 @@ if ($MissingPkgs.Count -gt 0) {
     Write-Ok "Python dependencies verified (botocore)."
 }
 
-# Copy proxy script to ~/.aws
-Copy-Item (Join-Path $ScriptDir "bedrock_mantle_proxy.py") (Join-Path $AwsDir "bedrock_mantle_proxy.py") -Force
-Write-Ok "Proxy script copied to $AwsDir\bedrock_mantle_proxy.py"
+# Copy proxy script from standalone repo (~/bedrock-mantle-proxy) to ~/.aws
+$ProxyRepoScript = Join-Path $UserHome "bedrock-mantle-proxy\bedrock_mantle_proxy.py"
+if (Test-Path $ProxyRepoScript) {
+    Copy-Item $ProxyRepoScript (Join-Path $AwsDir "bedrock_mantle_proxy.py") -Force
+    Write-Ok "Proxy script copied to $AwsDir\bedrock_mantle_proxy.py"
+} elseif (Test-Path (Join-Path $AwsDir "bedrock_mantle_proxy.py")) {
+    Write-Warn "Standalone repo not found at $ProxyRepoScript; using existing $AwsDir\bedrock_mantle_proxy.py"
+} else {
+    Write-Err "Proxy script not found at $ProxyRepoScript. Clone bedrock-mantle-proxy to $UserHome\bedrock-mantle-proxy first."
+    exit 1
+}
 
 # Deploy Windows start_proxy.bat launcher
 $StartBat = Join-Path $AwsDir "start_proxy.bat"
@@ -186,7 +194,30 @@ $ConfigContent = @"
         "minimax.minimax-m2.5": { "name": "MiniMax M2.5" },
         "minimax.minimax-m2.1": { "name": "MiniMax M2.1" },
         "minimax.minimax-m2": { "name": "MiniMax M2" },
-        "writer.palmyra-vision-7b": { "name": "Writer Palmyra Vision 7B [VISION]" }
+        "writer.palmyra-vision-7b": { "name": "Writer Palmyra Vision 7B [VISION]" },
+        "anthropic.claude-opus-5-5": { "name": "Claude Opus 5.5 (US)" },
+        "anthropic.claude-opus-5": { "name": "Claude Opus 5 (US)" },
+        "anthropic.claude-sonnet-5": { "name": "Claude Sonnet 5 (US)" },
+        "anthropic.claude-fable-5": { "name": "Claude Fable 5 (US)" },
+        "anthropic.claude-opus-4-8": { "name": "Claude Opus 4.8 (US)" },
+        "anthropic.claude-opus-4-7": { "name": "Claude Opus 4.7 (US)" },
+        "anthropic.claude-haiku-4-5": { "name": "Claude Haiku 4.5 (US)" },
+        "openai.gpt-6.2-sol": { "name": "GPT-6.2 Sol (US)" },
+        "openai.gpt-6.2-astra": { "name": "GPT-6.2 Astra (US)" },
+        "openai.gpt-6.1-sol": { "name": "GPT-6.1 Sol (US)" },
+        "openai.gpt-6.1-terra": { "name": "GPT-6.1 Terra (US)" },
+        "openai.gpt-6-sol": { "name": "GPT-6 Sol (US)" },
+        "openai.gpt-6-luna": { "name": "GPT-6 Luna (US)" },
+        "openai.gpt-6-astra": { "name": "GPT-6 Astra (US)" },
+        "openai.gpt-5.6-sol": { "name": "GPT-5.6 Sol (US)" },
+        "openai.gpt-5.6-luna": { "name": "GPT-5.6 Luna (US)" },
+        "openai.gpt-5.6-terra": { "name": "GPT-5.6 Terra (US)" },
+        "openai.gpt-5.5": { "name": "GPT-5.5 (US)" },
+        "openai.gpt-5.4": { "name": "GPT-5.4 (US)" },
+        "xai.grok-4.3": { "name": "xAI Grok 4.3 (US)" },
+        "google.gemma-4-31b": { "name": "Google Gemma 4 31B (US)" },
+        "google.gemma-4-26b-a4b": { "name": "Google Gemma 4 26B A4B (US)" },
+        "google.gemma-4-e2b": { "name": "Google Gemma 4 E2B (US)" }
       }
     }
   },

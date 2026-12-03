@@ -23,23 +23,24 @@ pwsh -ExecutionPolicy Bypass -File ~/ssot/modules/opencode/install.ps1
 
 ### Windows: ให้ proxy รันเองอัตโนมัติ (service-style)
 
+Proxy และ Windows supervisor ถูกย้ายไปที่ repo แยก `~/bedrock-mantle-proxy/` แล้ว
 ติดตั้ง Scheduled Task `BedrockMantleProxy` (รันตอน logon, +10s) พร้อม supervisor
 ที่ restart proxy ให้เองถ้าตาย (backoff 5s → 5m):
 
 ```powershell
 # ติดตั้ง + สตาร์ทเลย
-powershell -NoProfile -ExecutionPolicy Bypass -File ~/ssot/modules/opencode/install-proxy-service.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File ~/bedrock-mantle-proxy/install-proxy-service.ps1
 
 # ดูสถานะ / ถอนการติดตั้ง
-powershell ... -File ~/ssot/modules/opencode/install-proxy-service.ps1 -Status
-powershell ... -File ~/ssot/modules/opencode/install-proxy-service.ps1 -Remove
+powershell -NoProfile -ExecutionPolicy Bypass -File ~/bedrock-mantle-proxy/install-proxy-service.ps1 -Status
+powershell -NoProfile -ExecutionPolicy Bypass -File ~/bedrock-mantle-proxy/install-proxy-service.ps1 -Remove
 ```
 
-ไฟล์ที่เกี่ยวข้อง:
+ไฟล์ที่เกี่ยวข้อง (ใน `~/bedrock-mantle-proxy/`):
 
 | ไฟล์ | หน้าที่ |
 |---|---|
-| `proxy-service.ps1` | supervisor: sync script จาก SSOT → `~/.aws`, รัน `python`, restart อัตโนมัติ, กันรันซ้ำ (mutex), ไม่แย่ง port ถ้ามีตัวอื่น listen อยู่ |
+| `proxy-service.ps1` | supervisor: sync script จาก `~/bedrock-mantle-proxy` → `~/.aws`, รัน `python`, restart อัตโนมัติ, กันรันซ้ำ (mutex), ไม่แย่ง port ถ้ามีตัวอื่น listen อยู่ |
 | `proxy-service.vbs` | ตัวเรียกแบบไม่มีหน้าต่าง console |
 | `install-proxy-service.ps1` | ติดตั้ง/ถอด Scheduled Task |
 
