@@ -109,3 +109,6 @@ alias wrc="winrate_cal"
 # ── 7. Module Auto-Loaders ──
 # NOTE: opencode.sh & daily_use.sh are auto-discovered by ssot_load() in joe.sh.
 # No manual sourcing needed here — avoids double-load.
+
+alias cupd='cd $cupid && pwd'
+alias bdp='cd $bd_proxy && pwd'
