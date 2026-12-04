@@ -12,3 +12,6 @@ export SSOT="${SSOT:-$HOME/ssot}"
 
 # opencode
 export PATH=/data/data/com.termux/files/home/.opencode/bin:$PATH
+
+# Added by simulator install script
+[[ -f '/data/data/com.termux/files/home/simulator/lib/alias.sh' ]] && source '/data/data/com.termux/files/home/simulator/lib/alias.sh'

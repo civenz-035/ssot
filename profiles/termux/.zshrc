@@ -9,3 +9,6 @@ export MY_DEVICE="${MY_DEVICE:-termux}"
 export SSOT="${SSOT:-$HOME/ssot}"
 
 [[ -f "$SSOT/profiles/_common/zshrc.zsh" ]] && source "$SSOT/profiles/_common/zshrc.zsh"
+
+# Added by simulator install script
+[[ -f '/data/data/com.termux/files/home/simulator/lib/alias.sh' ]] && source '/data/data/com.termux/files/home/simulator/lib/alias.sh'
