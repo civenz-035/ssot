@@ -99,6 +99,8 @@ alias 2py='"${_py:-python3}" "$b2p_path"'
 alias dice='bash "$DICE_SIM_DIR/bin/roll.sh"'
 alias dicepy='"${_py:-python3}" "$DICE_SIM_DIR/bin/roll.py"'
 alias dcf='micro "$DICE_SIM_DIR/config/dice.env"'
+alias stakeapi='bash "$DICE_SIM_DIR/dice-dashboard/start-live-api.sh"'
+alias stake-api='bash "$DICE_SIM_DIR/dice-dashboard/start-live-api.sh"'
 
 export spacing='<  >   copy  spacing inside <>'
 alias agt='cd "$agt" && pwd'
