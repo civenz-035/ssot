@@ -38,3 +38,5 @@ ensure_port_running() {
     # ensure_port_running 3000 "npm run dev &"
 #fi
 
+#remote ไป aws lightsail
+alias aws-ls="ssh dice-lab"

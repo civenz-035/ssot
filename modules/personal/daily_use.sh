@@ -346,6 +346,7 @@ quick_git_workflow(){
         epp
     fi
 }
+
 alias gg='quick_git_workflow'
 
 git_note(){
@@ -571,3 +572,24 @@ sound_cut_(){
     done    
 
  }
+
+commit_all() {
+    local msg="${1:-chore: auto update}"
+    local projects=("whatsapp-gateway" "bedrock-mantle-proxy")
+    local proj project_dir
+
+    for proj in "${projects[@]}"; do
+        project_dir="$HOME/$proj"
+        [[ -d "$project_dir/.git" ]] || { echo "⚠️  Skip $proj (not a git repo)"; continue; }
+
+        echo "=== $proj ==="
+        if [[ -z "$(git -C "$project_dir" status --porcelain)" ]]; then
+            echo "✓ clean (nothing to commit)"
+            continue
+        fi
+
+        git -C "$project_dir" add -A && \
+        git -C "$project_dir" commit -m "$msg" && \
+        git -C "$project_dir" push
+    done
+}
