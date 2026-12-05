@@ -21,19 +21,21 @@
 # ── 0. LOCAL SECRETS & OVERRIDES (SSOT) ──
 # Loads private credentials and machine overrides.
 # 1. Machine Config (local only, never in git/vault): ~/.env
-if [[ -f "$HOME/.env" ]]; then
-    source "$HOME/.env"
-elif [[ -f "${SSOT:-$HOME/ssot}/.env" ]]; then
-    source "${SSOT:-$HOME/ssot}/.env"
-elif [[ -f "${SCRIPTS_PATH:-$HOME/ssot}/.env" ]]; then
-    source "${SCRIPTS_PATH:-$HOME/ssot}/.env"
-fi
-
 # 2. Shared Secrets (decrypted from vault): ~/.env.secret
-if [[ -f "$HOME/.env.secret" ]]; then
-    source "$HOME/.env.secret"
-elif [[ -f "${SSOT:-$HOME/ssot}/.env.secret" ]]; then
-    source "${SSOT:-$HOME/ssot}/.env.secret"
+if [[ "${_SSOT_ENV_SOURCED:-0}" != "1" ]]; then
+    if [[ -f "$HOME/.env" ]]; then
+        source "$HOME/.env"
+    elif [[ -f "${SSOT:-$HOME/ssot}/.env" ]]; then
+        source "${SSOT:-$HOME/ssot}/.env"
+    elif [[ -f "${SCRIPTS_PATH:-$HOME/ssot}/.env" ]]; then
+        source "${SCRIPTS_PATH:-$HOME/ssot}/.env"
+    fi
+
+    if [[ -f "$HOME/.env.secret" ]]; then
+        source "$HOME/.env.secret"
+    elif [[ -f "${SSOT:-$HOME/ssot}/.env.secret" ]]; then
+        source "${SSOT:-$HOME/ssot}/.env.secret"
+    fi
 fi
 
 # ============================================================
@@ -92,8 +94,8 @@ case "$JOE_ENV" in
          export PYTHON_BIN="$HOME/.local/bin/python3.11"
          export hpc="/mnt/c/Users/User"
          ;;
-    GIT-BASH)
-				 export HTM="/data/data/com.termux/files/home"	
+    GIT-BASH|MSYS2)
+         export HTM="/data/data/com.termux/files/home"
          export HERMES_DIR="$HOME/AppData/Local/hermes"
          export PYTHON_VENV="$HOME/.venv/bin/activate"
          export NODE_HOST="window"
@@ -102,7 +104,6 @@ case "$JOE_ENV" in
          export HWSL2="//wsl.localhost/Ubuntu-22.04/home/joez"
          export PYTHON_BIN="$HOME/AppData/Local/Programs/Python/Python39/python"
          export hpc="$HOME"
-
          ;;
     *)
 				 export HTM="/data/data/com.termux/files/home"
@@ -163,7 +164,7 @@ case "$JOE_ENV" in
         export MAIN_SYNC_DIR="$hpc/DESKTOP/main_sync"
         export SSH_PORT=2223
         ;;
-    GIT-BASH)
+    GIT-BASH|MSYS2)
         export DASHBOARD_DIR="$HWSL2/dashboard"
         export OBSIDIAN_VAULT="$hpc/DESKTOP/obsidian/alphadev_vaults"
         export MAIN_SYNC_DIR="$hpc/DESKTOP/main_sync"
@@ -361,7 +362,7 @@ export OPENCODE_GO_BASE_URL="$OC_BASE_URL"
 # Used by: bkp / bkpi / bkpl / bkls in functions/00.1-function-tools.sh
 # ============================================================
 export BACKUP_DIR="${BACKUP_DIR:-$HOME/backups}"
-mkdir -p "$BACKUP_DIR" 2>/dev/null
+[[ -d "$BACKUP_DIR" ]] || mkdir -p "$BACKUP_DIR" 2>/dev/null
 
 # ============================================================
 # 7. DEFAULT EDITOR (JOE_ENV-aware)
@@ -387,8 +388,8 @@ case "$JOE_ENV" in
             export VISUAL="nano"
         fi
         ;;
-    GIT-BASH)
-        # micro.exe ติดตั้งยากบน Git Bash → fallback เป็น VS Code
+    GIT-BASH|MSYS2)
+        # micro.exe ติดตั้งยากบน Git Bash / MSYS2 → fallback เป็น VS Code
         if command -v code >/dev/null 2>&1; then
             export EDITOR="code --wait"
             export VISUAL="code --wait"

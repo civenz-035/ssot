@@ -74,8 +74,8 @@ fi
 # ── Step 2: CRLF Self-Heal (protects against Windows/Syncthing CRLF injection) ──
 # Runs max once per hour to avoid slowing startup
 crlf() {
-    if [[ "$JOE_ENV" == "GIT-BASH" ]]; then
-        return 0  # Skip for GIT-BASH (often slow grep)
+    if [[ "$JOE_ENV" == "GIT-BASH" || "$JOE_ENV" == "MSYS2" ]]; then
+        return 0  # Skip on Windows (often slow grep)
     fi
     
     local _crlf_marker="${XDG_CACHE_HOME:-$HOME/.cache}/ssot_crlf_last_run"
@@ -123,7 +123,7 @@ auto_start_ssh() {
         else
             command -v cn &>/dev/null && cn 10 bi "ssh activated port : ${SSH_PORT}" >&2
         fi
-    elif [[ "$JOE_ENV" != "GIT-BASH" ]]; then
+    elif [[ "$JOE_ENV" != "GIT-BASH" && "$JOE_ENV" != "MSYS2" ]]; then
         if [[ -x /usr/sbin/sshd ]] && ! pgrep -f "sshd.*-p.*${SSH_PORT}" >/dev/null 2>&1; then
             /usr/sbin/sshd -p "$SSH_PORT" >/dev/null 2>&1 || true
         fi

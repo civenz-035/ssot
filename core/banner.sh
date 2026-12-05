@@ -86,14 +86,21 @@ _ssot_get_device_icon() {
 # Draw main banner
 ssot_banner() {
     _ssot_init_colors
-    
-    local mode_info=$(_ssot_get_mode_info)
-    local icon=$(echo "$mode_info" | cut -d'|' -f1)
-    local color=$(echo "$mode_info" | cut -d'|' -f2)
-    local short=$(echo "$mode_info" | cut -d'|' -f3)
-    local speed=$(echo "$mode_info" | cut -d'|' -f4)
-    local device=$(_ssot_get_device_icon)
-    
+
+    local icon color short speed device
+    case "${SSOT_MODE:-standard}" in
+        minimal|min) icon="$SSOT_ICON_MINIMAL"; color="$SSOT_CYAN";   short="MINI"; speed="0.3s" ;;
+        full)        icon="$SSOT_ICON_FULL";    color="$SSOT_PURPLE"; short="FULL"; speed="2-3s" ;;
+        *)           icon="$SSOT_ICON_STANDARD"; color="$SSOT_GREEN";  short="STD";  speed="0.3s" ;;
+    esac
+    case "${JOE_ENV:-${MY_DEVICE:-unknown}}" in
+        *MSYS2*|*MINGW*)      device="🪟" ;;
+        *WSL*|Linux*)         device="🐧" ;;
+        *TERMUX*|*MUMU*|*OPPO*|*ACODEX*) device="📱" ;;
+        Darwin|*mac*)         device="🍎" ;;
+        *)                    device="💻" ;;
+    esac
+
     echo ""
     echo -e "${color}    ╭──────────────────────────────╮${SSOT_RESET}"
     echo -e "${color}    │ ${SSOT_WHITE}${device}${icon}  Cupid SSOT ${short}${color}  │${SSOT_RESET}"

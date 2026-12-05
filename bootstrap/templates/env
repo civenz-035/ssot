@@ -19,12 +19,14 @@ esac
 # ── 2. Load machine-local env vars (JOE_ENV, MY_DEVICE, SSOT) ──
 [ -f "$HOME/.env" ] && . "$HOME/.env"
 
-# Git Bash Guard: Force JOE_ENV on MSYS/MINGW
-case "$(uname -s 2>/dev/null)" in
-    MINGW*|MSYS*|CYGWIN*)
-        export JOE_ENV="GIT-BASH"
-        ;;
-esac
+# Windows Shell Guard: Default JOE_ENV only if not already set (respects MSYS2/GIT-BASH)
+if [[ -z "${JOE_ENV:-}" ]]; then
+    case "${MSYSTEM:-}:${OSTYPE:-}" in
+        MSYS:*|MINGW*:*|UCRT64:*|CLANG*:*|*:msys|*:cygwin)
+            export JOE_ENV="GIT-BASH"
+            ;;
+    esac
+fi
 
 # ── 3. SSOT auto-detection ──
 if [[ -z "${SSOT:-}" && -d "$HOME/ssot" ]]; then
@@ -33,6 +35,7 @@ fi
 
 # ── 4. Load decrypted shared secrets ──
 [ -f "$HOME/.env.secret" ] && . "$HOME/.env.secret"
+_SSOT_ENV_SOURCED=1
 
 # ============================================================
 # shell_setup() — Symlink shell profiles from $SSOT/profiles/
@@ -47,6 +50,7 @@ shell_setup() {
         WSL)        prof_name="wsl" ;;
         WSL2)       prof_name="wsl2" ;;
         GIT-BASH)   prof_name="git-bash" ;;
+        MSYS2)      prof_name="msys2" ;;
         ACODEX)     prof_name="acodex" ;;
         USERLAND)   prof_name="userland" ;;
         *)
@@ -58,7 +62,7 @@ shell_setup() {
     local prof_dir="${SSOT:-$HOME/ssot}/profiles/$prof_name"
     local rc="" src=""
     for rc in .bashrc .zshrc; do
-        [[ "$prof_name" == "git-bash" && "$rc" == ".zshrc" ]] && continue
+        [[ ( "$prof_name" == "git-bash" || "$prof_name" == "msys2" ) && "$rc" == ".zshrc" ]] && continue
         src="$prof_dir/$rc"
         if [[ -f "$src" ]]; then
             rm -rf "$HOME/$rc"

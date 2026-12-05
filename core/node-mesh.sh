@@ -34,7 +34,7 @@ if command -v tailscale >/dev/null 2>&1; then
     case "${JOE_ENV:-}" in
         WSL2)     export TAILSCALE_IP="${TAILSCALE_IP:-100.93.45.16}" ;;
         WSL)      export TAILSCALE_IP="${TAILSCALE_IP:-100.80.195.120}" ;;
-        GIT-BASH) export TAILSCALE_IP="${TAILSCALE_IP:-100.69.181.45}" ;;
+        GIT-BASH|MSYS2) export TAILSCALE_IP="${TAILSCALE_IP:-100.69.181.45}" ;;
         TERMUX)   export TAILSCALE_IP="${TAILSCALE_IP:-100.110.26.16}" ;;
         MUMU)     export TAILSCALE_IP="${TAILSCALE_IP:-100.100.176.94}" ;;
         OPPO)     export TAILSCALE_IP="${TAILSCALE_IP:-100.82.29.18}" ;;

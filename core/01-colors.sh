@@ -8,8 +8,12 @@
 #   3. Built-in minimal fallback (guarantees c/cn/color/psc/rc/hline never fail)
 # ============================================================
 
-_SSOT_COLOR_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-${(%):-%x}}")" 2>/dev/null && pwd)"
-_SSOT_ROOT_GUESS="$(cd "$_SSOT_COLOR_DIR/.." 2>/dev/null && pwd)"
+if [[ -z "${SSOT:-}" ]]; then
+    _SSOT_COLOR_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-${(%):-%x}}")" 2>/dev/null && pwd)"
+    _SSOT_ROOT_GUESS="$(cd "$_SSOT_COLOR_DIR/.." 2>/dev/null && pwd)"
+else
+    _SSOT_ROOT_GUESS="$SSOT"
+fi
 
 if [[ "${EZ_COLORS_LOCAL:-0}" == "1" && -f "$HOME/.ez_colors/colors.sh" ]]; then
     source "$HOME/.ez_colors/colors.sh"

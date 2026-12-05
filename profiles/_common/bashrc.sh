@@ -17,7 +17,7 @@ shopt -s histappend 2>/dev/null || true
 HISTSIZE=2000
 HISTFILESIZE=4000
 shopt -s checkwinsize 2>/dev/null || true
-[ -x /usr/bin/lesspipe ] && eval "$(SHELL=/bin/sh lesspipe)"
+[[ "${JOE_ENV:-}" != "GIT-BASH" && "${JOE_ENV:-}" != "MSYS2" && -x /usr/bin/lesspipe ]] && eval "$(SHELL=/bin/sh lesspipe)"
 
 # ── 2. Platform Locale & PATH Pre-setup ──
 case "${JOE_ENV:-}" in
@@ -77,7 +77,7 @@ if [[ "${SSOT_BASH_COMPLETION:-}" == "1" || "${SSOT_MODE:-}" == "full" ]]; then
 else
     # Lazy load completion on first tab press
     _load_completion() {
-        unset -f _load_completion 2>/dev/null
+        unset -f _load_completion complete 2>/dev/null
         if [ -r /usr/share/bash-completion/bash_completion ]; then
             . /usr/share/bash-completion/bash_completion
         elif [ -r /etc/bash_completion ]; then
@@ -87,7 +87,7 @@ else
     # Define stub for common completion functions
     complete() {
         _load_completion
-        complete "$@"
+        command complete "$@"
     }
 fi
 
@@ -108,12 +108,15 @@ fi
 # ── 7. Global Environment Manager (~/.local/bin/env -> ~/.env & ~/.env.secret) ──
 [[ -f "$HOME/.local/bin/env" ]] && source "$HOME/.local/bin/env"
 
-# ── 8. CRLF Self-Heal & Single Load of joe.sh ──
-if [[ -f "$SSOT/joe.sh" ]] && grep -qU $'\r' "$SSOT/joe.sh" 2>/dev/null; then
-    sed -i 's/\r$//' "$SSOT/joe.sh"
-    echo "⚠️  CRLF→LF: joe.sh (auto-fixed)" >&2
+# ── 8. CRLF Self-Heal (non-Windows) & Single Load of joe.sh ──
+if [[ "${JOE_ENV:-}" != "GIT-BASH" && "${JOE_ENV:-}" != "MSYS2" ]]; then
+    if [[ -f "$SSOT/joe.sh" ]] && grep -qU $'\r' "$SSOT/joe.sh" 2>/dev/null; then
+        sed -i 's/\r$//' "$SSOT/joe.sh"
+        echo "⚠️  CRLF→LF: joe.sh (auto-fixed)" >&2
+    fi
 fi
 if [[ -z "${_JOE_LOADED_IN_RC:-}" && -f "$SSOT/joe.sh" ]]; then
+    _SSOT_LOADED=1
     source "$SSOT/joe.sh"
 fi
 
@@ -145,24 +148,12 @@ if [[ "${JOE_ENV:-}" == "WSL" || "${JOE_ENV:-}" == "WSL2" || "${JOE_ENV:-}" == "
     [[ -t 0 ]] && stty sane 2>/dev/null || true
 fi
 
-# ── 11. Load SSOT Main (joe.sh) with Lazy Modules + Banner ──
-# This brings: lazy loading, mode system, and cute banner
-if [[ -f "$SSOT/joe.sh" && -z "${_SSOT_LOADED:-}" ]]; then
-    _SSOT_LOADED=1
-    source "$SSOT/joe.sh"
-    ssot_load
-fi
-
-# ── 12. Show Welcome Banner (once per session) ──
+# ── 11. Show Welcome Banner (once per session) ──
 if [[ $- == *i* && -z "${SSOT_QUIET_LOGIN:-}" && -z "${SSOT_NO_BANNER:-}" && -z "${_COMMON_BANNER_SHOWN:-}" ]]; then
     _COMMON_BANNER_SHOWN=1
     if [[ -f "$SSOT/core/banner.sh" ]]; then
         source "$SSOT/core/banner.sh" 2>/dev/null && ssot_welcome 2>/dev/null || true
     fi
-fi
-
-if [[ "${JOE_ENV:-}" == "WSL" || "${JOE_ENV:-}" == "WSL2" || "${JOE_ENV:-}" == "USERLAND" ]]; then
-    [[ -t 0 ]] && stty sane 2>/dev/null || true
 fi
 
 unset _SSOT_RC_LOADING _JOE_LOADED_IN_RC

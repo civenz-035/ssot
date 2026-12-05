@@ -507,7 +507,7 @@ _w(){
 _CJOE(){
     local cmd=""
     case "$JOE_ENV" in
-        GIT-BASH) cmd=$1; $cmd ;;
+        GIT-BASH|MSYS2) cmd=$1; $cmd ;;
         WSL) cmd=$2; $cmd ;;
         WSL2) cmd=$3; $cmd ;;
     esac    

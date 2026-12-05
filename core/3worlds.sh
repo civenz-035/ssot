@@ -35,20 +35,21 @@ fi
 # JOE_ENV is the authoritative env var set by .bashjoe.
 
 _detect_world() {
-  case "${JOE_ENV}" in
-    TERMUX)   printf 'termux' ;;
-    MUMU)     printf 'mumu' ;;
-    OPPO)     printf 'oppo' ;;
-    WSL)      printf 'wsl' ;;
-    WSL2)     printf 'wsl2' ;;
-    ACODEX)   printf 'acodex' ;;
-    GIT-BASH) printf 'git-bash' ;;
-    *)        printf 'unknown' ;;
+  case "${JOE_ENV:-}" in
+    TERMUX)         _MY_WORLD='termux' ;;
+    MUMU)           _MY_WORLD='mumu' ;;
+    OPPO)           _MY_WORLD='oppo' ;;
+    WSL)            _MY_WORLD='wsl' ;;
+    WSL2)           _MY_WORLD='wsl2' ;;
+    ACODEX)         _MY_WORLD='acodex' ;;
+    GIT-BASH|MSYS2) _MY_WORLD='git-bash' ;;
+    *)              _MY_WORLD='unknown' ;;
   esac
 }
 
 # _MY_WORLD: plain text tag (ไม่มี ANSI/ขึ้นบรรทัดใหม่ — กัน prompt พัง)
-export _MY_WORLD="$(_detect_world)"
+_detect_world
+export _MY_WORLD
 
 # ============================================================
 # SECTION 1: TRANSPORT LAYER
@@ -515,7 +516,7 @@ _st_autostart() {
   color y b " 🔄 ${name} : OFFLINE 🔴"
 
   # Platform-specific recovery strategy
-  if [[ "$JOE_ENV" == "GIT-BASH" ]]; then
+  if [[ "$JOE_ENV" == "GIT-BASH" || "$JOE_ENV" == "MSYS2" ]]; then
     # Is there a Windows Scheduled Task installed?
     local _task_state
     _task_state=$(schtasks /query /tn "Syncthing" 2>/dev/null | grep -c "Ready\|Running" || true)
@@ -553,7 +554,7 @@ syncthing_auto() {
     TERMUX)   _st_autostart "TERMUX"   "${NODE_TERMUX_ST_URL}" "${NODE_TERMUX_ST_KEY}" "${NODE_TERMUX_ST_PORT}" ;;
     WSL)      _st_autostart "WSL"      "${NODE_WSL_ST_URL}"    "${NODE_WSL_ST_KEY}"    "${NODE_WSL_ST_PORT}"    ;;
     WSL2)     _st_autostart "WSL2"     "${NODE_WSL2_ST_URL}"   "${NODE_WSL2_ST_KEY}"   "${NODE_WSL2_ST_PORT}"   ;;
-    GIT-BASH) _st_autostart "GIT-BASH" "${NODE_WIN_ST_URL}"    "${NODE_WIN_ST_KEY}"    "${NODE_WIN_ST_PORT}"    ;;
+    GIT-BASH|MSYS2) _st_autostart "$JOE_ENV" "${NODE_WIN_ST_URL}"    "${NODE_WIN_ST_KEY}"    "${NODE_WIN_ST_PORT}"    ;;
     MUMU)     _st_autostart "MUMU"     "${NODE_MUMU_ST_URL}"   "${NODE_MUMU_ST_KEY}"   "${NODE_MUMU_ST_PORT}"   ;;
     OPPO)     _st_autostart "OPPO"     "${NODE_OPPO_ST_URL}"   "${NODE_OPPO_ST_KEY}"   "${NODE_OPPO_ST_PORT}"   ;;
   esac
@@ -566,7 +567,7 @@ syncthing_status_() {
     TERMUX)   label="ST TERMUX"; target_url="${NODE_TERMUX_ST_URL}"; api_key="${NODE_TERMUX_ST_KEY}" ;;
     WSL)      label="ST WSL";    target_url="${NODE_WSL_ST_URL}";    api_key="${NODE_WSL_ST_KEY}"    ;;
     WSL2)     label="ST WSL2";   target_url="${NODE_WSL2_ST_URL}";   api_key="${NODE_WSL2_ST_KEY}"   ;;
-    GIT-BASH) label="ST WIN";    target_url="${NODE_WIN_ST_URL}";    api_key="${NODE_WIN_ST_KEY}"    ;;
+    GIT-BASH|MSYS2) label="ST WIN";    target_url="${NODE_WIN_ST_URL}";    api_key="${NODE_WIN_ST_KEY}"    ;;
     MUMU)     label="ST MUMU";   target_url="${NODE_MUMU_ST_URL}";   api_key="${NODE_MUMU_ST_KEY}"   ;;
     OPPO)     label="ST OPPO";   target_url="${NODE_OPPO_ST_URL}";   api_key="${NODE_OPPO_ST_KEY}"   ;;
     *)        echo "🔄 SYNCTHING : ❓ N/A"; return ;;
@@ -620,7 +621,7 @@ _get_syncthing_raw() {
     TERMUX)   target_url="${NODE_TERMUX_ST_URL}"; api_key="${NODE_TERMUX_ST_KEY}" ;;
     WSL)      target_url="${NODE_WSL_ST_URL}";    api_key="${NODE_WSL_ST_KEY}"    ;;
     WSL2)     target_url="${NODE_WSL2_ST_URL}";   api_key="${NODE_WSL2_ST_KEY}"   ;;
-    GIT-BASH) target_url="${NODE_WIN_ST_URL}";    api_key="${NODE_WIN_ST_KEY}"    ;;
+    GIT-BASH|MSYS2) target_url="${NODE_WIN_ST_URL}";    api_key="${NODE_WIN_ST_KEY}"    ;;
     MUMU)     target_url="${NODE_MUMU_ST_URL}";   api_key="${NODE_MUMU_ST_KEY}"   ;;
     OPPO)     target_url="${NODE_OPPO_ST_URL}";   api_key="${NODE_OPPO_ST_KEY}"   ;;
     *)        echo "OFFLINE|🔴"; return ;;
@@ -668,7 +669,7 @@ _st_api() {
     TERMUX)   _ST_API_URL="${NODE_TERMUX_ST_URL}"; _ST_API_KEY="${NODE_TERMUX_ST_KEY}" ;;
     WSL)      _ST_API_URL="${NODE_WSL_ST_URL}";    _ST_API_KEY="${NODE_WSL_ST_KEY}"    ;;
     WSL2)     _ST_API_URL="${NODE_WSL2_ST_URL}";   _ST_API_KEY="${NODE_WSL2_ST_KEY}"   ;;
-    GIT-BASH) _ST_API_URL="${NODE_WIN_ST_URL}";    _ST_API_KEY="${NODE_WIN_ST_KEY}"    ;;
+    GIT-BASH|MSYS2) _ST_API_URL="${NODE_WIN_ST_URL}";    _ST_API_KEY="${NODE_WIN_ST_KEY}"    ;;
     MUMU)     _ST_API_URL="${NODE_MUMU_ST_URL}";   _ST_API_KEY="${NODE_MUMU_ST_KEY}"   ;;
     OPPO)     _ST_API_URL="${NODE_OPPO_ST_URL}";   _ST_API_KEY="${NODE_OPPO_ST_KEY}"   ;;
     *)        _ST_API_URL=""; _ST_API_KEY="" ;;

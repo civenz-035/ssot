@@ -252,7 +252,7 @@ sws(){
             if command -v usermod >/dev/null 2>&1; then
                 local -a _elev=()
                 # WSL/GIT-BASH need root; native Linux userland does not.
-                if [[ "$JOE_ENV" == "WSL" || "$JOE_ENV" == "WSL2" || "$JOE_ENV" == "GIT-BASH" ]]; then
+                if [[ "$JOE_ENV" == "WSL" || "$JOE_ENV" == "WSL2" || "$JOE_ENV" == "GIT-BASH" || "$JOE_ENV" == "MSYS2" ]]; then
                     command -v sudo >/dev/null 2>&1 && _elev=(sudo)
                 fi
                 "${_elev[@]}" usermod -s "$abs_path" "$(id -un)" 2>/dev/null

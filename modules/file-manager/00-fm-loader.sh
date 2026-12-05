@@ -31,11 +31,10 @@ _register_lazy() {
     fi
 
     for func in "${func_names[@]}"; do
-        # ใช้ printf เพื่อสร้าง stub function body อย่างปลอดภัย
-        # หลีกเลี่ยง quoting hell ใน eval string ที่ซับซ้อน
-        stub="$(printf '%s() {
+        # ใช้ printf -v เพื่อสร้าง stub function body โดยไม่ fork subshell
+        printf -v stub '%s() {
     unset -f %s 2>/dev/null
-    if source %s; then
+    if source "%s"; then
         if declare -F %s >/dev/null 2>&1 || { [ -n "$ZSH_VERSION" ] && typeset -f %s >/dev/null 2>&1; }; then
             %s "$@"
         else
@@ -46,7 +45,7 @@ _register_lazy() {
         echo "❌ Failed to source: %s" >&2
         return 1
     fi
-}' "$func" "$func" "$source_file" "$func" "$func" "$func" "$func" "$source_file" "$source_file")"
+}' "$func" "$func" "$source_file" "$func" "$func" "$func" "$func" "$source_file" "$source_file"
         eval "$stub"
     done
 }
