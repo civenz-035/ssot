@@ -246,13 +246,7 @@ ssot_load() {
         done
     fi
     
-    # Auto-show welcome banner (if interactive & not disabled - ONCE only)
-    if [[ $- == *i* && -z "${SSOT_QUIET:-}" && -z "${SSOT_NO_WELCOME:-}" && -z "${_SSOT_WELCOME_SHOWN:-}" ]]; then
-        if [[ -f "$SSOT/core/banner.sh" ]]; then
-            _SSOT_WELCOME_SHOWN=1
-            source "$SSOT/core/banner.sh" 2>/dev/null && { [[ -z "${_SSOT_BANNER_AUTO_SHOWN:-}" ]] && ssot_welcome 2>/dev/null || true; } || true
-        fi
-    fi
+    # Banner auto-show is now handled by _common/bashrc.sh to prevent double-loading
 }
 
 # Command to force-load all lazy modules
