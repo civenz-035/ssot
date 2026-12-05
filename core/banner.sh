@@ -196,8 +196,5 @@ if ! type min >/dev/null 2>&1; then
     alias full='ssot_full'
 fi
 
-# Auto-show on load (if interactive and not disabled - ONCE only)
-if [[ $- == *i* && -z "${SSOT_QUIET_LOGIN:-}" && -z "${SSOT_NO_BANNER:-}" && -z "${_SSOT_WELCOME_SHOWN:-}" ]]; then
-    _SSOT_WELCOME_SHOWN=1
-    ssot_welcome
-fi
+# Note: Auto-show is now handled by _common/bashrc.sh to prevent double-loading
+# Use: source "$SSOT/core/banner.sh" && ssot_welcome  (to show manually)
