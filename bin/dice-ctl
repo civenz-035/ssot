@@ -1,0 +1,323 @@
+#!/bin/bash
+# ============================================================
+# 🎲 DICE Controller — Remote Management for dice-lab
+# ============================================================
+# Control dice-lab server from any SSOT node via SSH/Tailscale
+# Usage: dice-ctl [command] [args]
+# ============================================================
+
+set -uo pipefail
+
+# Configuration
+# Auto-detect if running on Windows (Git Bash/MSYS2)
+if [[ -n "${MSYSTEM:-}" ]] || [[ "${OSTYPE:-}" == "msys" ]] || [[ -d "/c/Windows" ]]; then
+    # Windows - may need different SSH path
+    export PATH="$PATH:/c/Windows/System32/OpenSSH:/mingw64/bin"
+fi
+
+DICE_HOST="${DICE_HOST:-dice-lab}"
+DICE_USER="${DICE_USER:-ubuntu}"
+DICE_DIR="${DICE_DIR:-~/ssot}"
+SSH_OPTS="-o ConnectTimeout=5 -o ServerAliveInterval=30 -o StrictHostKeyChecking=accept-new"
+
+# Colors
+_C='\033[0;36m'  # Cyan
+_G='\033[0;32m'  # Green
+_Y='\033[1;33m'  # Yellow
+_R='\033[0;31m'  # Red
+_D='\033[2m'     # Dim
+_N='\033[0m'     # Reset
+
+# Helper functions
+log() { echo -e "${_C}[dice-ctl]${_N} $*"; }
+ok() { echo -e "${_G}✓${_N} $*"; }
+warn() { echo -e "${_Y}!${_N} $*" >&2; }
+err() { echo -e "${_R}✗${_N} $*" >&2; }
+
+# Check SSH connectivity
+dice_ping() {
+    ssh $SSH_OPTS -o BatchMode=yes "${DICE_USER}@${DICE_HOST}" "echo 'pong'" 2>/dev/null
+}
+
+# Execute remote command
+dice_exec() {
+    log "Executing on ${DICE_HOST}: $*"
+    ssh $SSH_OPTS "${DICE_USER}@${DICE_HOST}" "$@"
+}
+
+# Show help
+show_help() {
+    cat << 'EOF'
+🎲 DICE Controller — Remote Management Commands
+
+SYSTEM:
+  status          Show server status (uptime, load, memory)
+  top             Show running processes
+  reboot          Reboot server
+  update          Update system packages
+
+PROJECTS:
+  wa [cmd]        WhatsApp Gateway control
+                  Commands: status, start, stop, restart, logs, doctor
+  
+  bedrock [cmd]   Bedrock Mantle Proxy control
+                  Commands: status, start, stop, restart, logs
+  
+  dashboard [cmd] Dice Dashboard control
+                  Commands: status, start, stop, restart, logs
+
+LOGS:
+  logs [project]  Show logs (wa, bedrock, dashboard, system)
+  follow [proj]   Follow logs in real-time
+
+DEPLOY:
+  update-code     Pull latest code from git
+  restart-all     Restart all services
+  status-all      Show status of all projects
+
+SSH:
+  ssh             SSH into dice-lab
+  tunnel [port]   Create SSH tunnel (e.g., tunnel 8080)
+
+Examples:
+  dice-ctl status
+  dice-ctl wa status
+  dice-ctl wa logs
+  dice-ctl bedrock restart
+  dice-ctl logs wa
+  dice-ctl status-all
+
+EOF
+}
+
+# Main command dispatcher
+case "${1:-help}" in
+    # --- System Commands ---
+    status|sys)
+        log "System Status: ${DICE_HOST}"
+        dice_exec "
+            echo '🎲 DICE-LAB System Status'
+            echo '========================'
+            echo 'Hostname: \$(hostname)'
+            echo 'Uptime: \$(uptime -p 2>/dev/null || uptime)'
+            echo ''
+            echo 'Resources:'
+            free -h 2>/dev/null | grep -E '(Mem|Swap)' || echo '  Memory info unavailable'
+            echo ''
+            echo 'Disk:'
+            df -h / 2>/dev/null | tail -1 | awk '{print \"  Used: \" \$3 \" / \" \$2 \" (\" \$5 \")\"}'
+            echo ''
+            echo 'Load: \$(cat /proc/loadavg 2>/dev/null | awk '{print \$1 \", \" \$2 \", \" \$3}' || echo 'N/A')'
+        "
+        ;;
+    
+    top|ps)
+        dice_exec "top -bn1 | head -20"
+        ;;
+    
+    reboot)
+        warn "Rebooting ${DICE_HOST}..."
+        dice_exec "sudo reboot" || true
+        ;;
+    
+    update|upgrade)
+        log "Updating ${DICE_HOST}..."
+        dice_exec "sudo apt update && sudo apt upgrade -y"
+        ;;
+    
+    # --- Project: WhatsApp Gateway ---
+    wa|whatsapp)
+        shift
+        case "${1:-status}" in
+            status|st)
+                dice_exec "cd ~/whatsapp-gateway && source alias.sh && cupid status"
+                ;;
+            start|up)
+                dice_exec "cd ~/whatsapp-gateway && source alias.sh && cupid start"
+                ;;
+            stop|down)
+                dice_exec "cd ~/whatsapp-gateway && source alias.sh && cupid stop"
+                ;;
+            restart|rs|reload)
+                dice_exec "cd ~/whatsapp-gateway && source alias.sh && cupid restart"
+                ;;
+            logs|log)
+                shift
+                dice_exec "cd ~/whatsapp-gateway && source alias.sh && cupid logs ${*:--n 50}"
+                ;;
+            doctor|health)
+                dice_exec "cd ~/whatsapp-gateway && source alias.sh && cupid doctor"
+                ;;
+            shop|expenses|reminders|monitors)
+                local cmd="$1"
+                shift
+                dice_exec "cd ~/whatsapp-gateway && source alias.sh && cupid $cmd $*"
+                ;;
+            cmd|run)
+                shift
+                dice_exec "cd ~/whatsapp-gateway && source alias.sh && cupid cmd '$*'"
+                ;;
+            *)
+                dice_exec "cd ~/whatsapp-gateway && source alias.sh && cupid $1"
+                ;;
+        esac
+        ;;
+    
+    # --- Project: Bedrock Proxy ---
+    bedrock|bed|mantle)
+        shift
+        case "${1:-status}" in
+            status|st|info)
+                dice_exec "cd ~/bedrock-mantle-proxy && ./bedrock-cli.sh status"
+                ;;
+            start|up)
+                dice_exec "cd ~/bedrock-mantle-proxy && ./bedrock-cli.sh start"
+                ;;
+            stop|down)
+                dice_exec "cd ~/bedrock-mantle-proxy && ./bedrock-cli.sh stop"
+                ;;
+            restart|rs)
+                dice_exec "cd ~/bedrock-mantle-proxy && ./bedrock-cli.sh stop && sleep 1 && ./bedrock-cli.sh start"
+                ;;
+            models|list)
+                dice_exec "cd ~/bedrock-mantle-proxy && ./bedrock-cli.sh models"
+                ;;
+            logs|log)
+                dice_exec "cat ~/bedrock-mantle-proxy/logs/bedrock_proxy.log 2>/dev/null | tail -${1:-50}" 
+                ;;
+            health|check)
+                dice_exec "curl -s http://100.119.5.0:4098/health 2>/dev/null || echo 'Bedrock Proxy not responding'"
+                ;;
+            chat|ask|run)
+                shift
+                # Run bedrock-cli remotely with all remaining args
+                dice_exec "cd ~/bedrock-mantle-proxy && ./bedrock-cli.sh $*"
+                ;;
+            *)
+                # Pass any other command to bedrock-cli
+                dice_exec "cd ~/bedrock-mantle-proxy && ./bedrock-cli.sh $1"
+                ;;
+        esac
+        ;;
+    
+    # --- Project: Dice Dashboard (Not deployed yet) ---
+    dashboard|dash|dice)
+        warn "Dice Dashboard not deployed on this server yet"
+        log "Available projects: wa (WhatsApp), bedrock (Bedrock Proxy)"
+        ;;
+    
+    # --- Log Management ---
+    logs)
+        shift
+        case "${1:-system}" in
+            system|sys)
+                dice_exec "journalctl -n ${2:-50} 2>/dev/null || tail -n ${2:-50} /var/log/syslog 2>/dev/null || echo 'No system logs available'"
+                ;;
+            wa|whatsapp)
+                dice_exec "cd ~/whatsapp-gateway && source alias.sh && cupid logs -n ${2:-50}"
+                ;;
+            bedrock|bed)
+                dice_exec "cd ~/bedrock-mantle-proxy && docker-compose logs --tail=${2:-50} 2>/dev/null || docker compose logs --tail=${2:-50}"
+                ;;
+            dashboard|dash)
+                dice_exec "cd ~/simulator/dice-dashboard && docker-compose logs --tail=${2:-50} 2>/dev/null || docker compose logs --tail=${2:-50}"
+                ;;
+        esac
+        ;;
+    
+    follow|tail)
+        shift
+        case "${1:-wa}" in
+            wa|whatsapp)
+                log "Following WhatsApp Gateway logs (Ctrl+C to exit)..."
+                dice_exec "cd ~/whatsapp-gateway && source alias.sh && cupid logs -f"
+                ;;
+            bedrock|bed)
+                log "Following Bedrock Proxy logs (Ctrl+C to exit)..."
+                dice_exec "cd ~/bedrock-mantle-proxy && docker-compose logs -f 2>/dev/null || docker compose logs -f"
+                ;;
+        esac
+        ;;
+    
+    # --- Deploy Commands ---
+    update-code|update)
+        log "Updating code on ${DICE_HOST}..."
+        dice_exec "
+            for dir in ~/bedrock-mantle-proxy ~/whatsapp-gateway ~/simulator/dice-dashboard; do
+                if [[ -d \"\$dir/.git\" ]]; then
+                    echo \"Updating: \$dir\"
+                    cd \"\$dir\" && git pull
+                fi
+            done
+        "
+        ;;
+    
+    restart-all|restartall)
+        log "Restarting all services on ${DICE_HOST}..."
+        dice_exec "
+            echo '🔄 Restarting Bedrock Proxy...'
+            cd ~/bedrock-mantle-proxy && docker-compose restart 2>/dev/null || docker compose restart
+            
+            echo '🔄 Restarting WhatsApp Gateway...'
+            cd ~/whatsapp-gateway && source alias.sh && cupid restart
+            
+            echo '🔄 Restarting Dice Dashboard...'
+            cd ~/simulator/dice-dashboard && docker-compose restart 2>/dev/null || docker compose restart
+            
+            echo '✅ All services restarted'
+        "
+        ;;
+    
+    status-all|statusall)
+        log "Checking all services on ${DICE_HOST}..."
+        dice_exec "
+            echo '🎲 DICE-LAB Service Status'
+            echo '=========================='
+            
+            echo ''
+            echo '📡 WhatsApp Gateway:'
+            cd ~/whatsapp-gateway 2>/dev/null && source alias.sh && cupid status 2>/dev/null || echo '  Not available'
+            
+            echo ''
+            echo '🔗 Bedrock Proxy:'
+            docker ps --filter 'name=bedrock' --format '  {{.Names}}: {{.Status}}' 2>/dev/null || echo '  Docker not running'
+            
+            echo ''
+            echo '🎲 Dice Dashboard:'
+            docker ps --filter 'name=dice' --format '  {{.Names}}: {{.Status}}' 2>/dev/null || echo '  Docker not running'
+            
+            echo ''
+            echo '📊 System Load:'
+            uptime
+        "
+        ;;
+    
+    # --- SSH Commands ---
+    ssh|login)
+        log "Connecting to ${DICE_HOST}..."
+        ssh $SSH_OPTS "${DICE_USER}@${DICE_HOST}"
+        ;;
+    
+    tunnel)
+        local port="${2:-8080}"
+        log "Creating SSH tunnel: localhost:${port} → ${DICE_HOST}:${port}"
+        log "Press Ctrl+C to close tunnel"
+        ssh $SSH_OPTS -L "${port}:localhost:${port}" "${DICE_USER}@${DICE_HOST}" -N
+        ;;
+    
+    # --- Utility ---
+    ping|conn|test)
+        log "Testing connection to ${DICE_HOST}..."
+        if [[ $(dice_ping) == "pong" ]]; then
+            ok "Connected to ${DICE_HOST}"
+            return 0
+        else
+            err "Cannot connect to ${DICE_HOST}"
+            return 1
+        fi
+        ;;
+    
+    *)
+        show_help
+        ;;
+esac

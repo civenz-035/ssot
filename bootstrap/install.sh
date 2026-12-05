@@ -91,7 +91,7 @@ log "Stage Pre-0: Cleaning previous installation state"
 
 # Remove previous SSOT tool symlinks in ~/.local/bin/ (preserves unrelated tools like agy, mth, slv)
 if [[ -d "$HOME/.local/bin" ]]; then
-    for _old_tool in env joe syncctl shared node-status node-register vault dashboard env-manager mesh-sync cltui; do
+    for _old_tool in env joe syncctl shared node-status node-register vault dashboard env-manager mesh-sync cltui dice-ctl; do
         rm -f "$HOME/.local/bin/$_old_tool"
     done
     ok "  Cleaned previous SSOT links in ~/.local/bin/"
@@ -169,8 +169,13 @@ detect_joe_env() {
         else    
             echo "WSL"
         fi    
-    elif [[ -n "${MSYSTEM:-}" ]] || [[ "${OSTYPE:-}" == "msys" ]]; then
-        echo "GIT-BASH"
+    elif [[ -n "${MSYSTEM:-}" ]] || [[ "${OSTYPE:-}" == "msys" ]] || [[ -d "/c/msys64" ]] || [[ -d "$HOME/../msys64" ]]; then
+        # Check if it's MSYS2 or Git Bash
+        if [[ -d "/c/msys64" ]] || [[ -d "$HOME/../msys64" ]] || [[ "$HOME" == *"msys64"* ]]; then
+            echo "MSYS2"
+        else
+            echo "GIT-BASH"
+        fi
     elif command -v apt >/dev/null 2>&1; then
         echo "GCLOUD"
     else
@@ -651,6 +656,14 @@ case "$JOE_ENV" in
         PROFILE_DIR="$SSOT/profiles/git-bash"
         SHELL_RC="$HOME/.bashrc"
         ;;
+    DICE-LAB|DICELAB)
+        PROFILE_DIR="$SSOT/profiles/dice-lab"
+        SHELL_RC="$HOME/.bashrc"
+        ;;
+    MSYS2|MINGW*)
+        PROFILE_DIR="$SSOT/profiles/msys2"
+        SHELL_RC="$HOME/.bashrc"
+        ;;
     ACODEX)
         PROFILE_DIR="$SSOT/profiles/acodex"
         SHELL_RC="$HOME/.bashrc"
@@ -669,11 +682,28 @@ esac
 _link_profile() {
     local target="$1"
     local src="$2"
+    local use_copy="${3:-false}"
+    
     [[ ! -f "$src" ]] && return 0
-    # Guard: auto-strip CRLF ( from source template if present
+    
+    # Guard: auto-strip CRLF from source template if present
     if grep -q $'\r' "$src" 2>/dev/null; then
         sed -i 's/\r$//' "$src" 2>/dev/null || true
     fi
+    
+    # Windows: use copy instead of symlink (ln -s doesn't work properly)
+    if [[ "$use_copy" == "true" ]] || [[ "$JOE_ENV" == "MSYS2" ]] || [[ "$JOE_ENV" == "GIT-BASH" ]]; then
+        if [[ -f "$target" ]] && [[ ! -L "$target" ]]; then
+            local bak="${target}.bak.$(date +%s)"
+            cp "$target" "$bak" 2>/dev/null || true
+            warn "Backed up existing $target → $bak"
+        fi
+        cp -f "$src" "$target"
+        ok "$target → $src (copied)"
+        return 0
+    fi
+    
+    # Unix: use symlink
     if [[ -L "$target" ]]; then
         local curr
         curr="$(readlink "$target")"
@@ -690,7 +720,7 @@ _link_profile() {
         local bak="${target}.bak.$(date +%s)"
         cp "$target" "$bak"
         warn "Backed up existing $target → $bak"
-        rm -f "$target"  # MSYS/Git Bash: must remove before ln -sf can replace regular file
+        rm -f "$target"  # Must remove before ln -sf can replace regular file
     fi
     ln -sf "$src" "$target"
     ok "$target → $src (symlinked)"
