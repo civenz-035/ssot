@@ -153,6 +153,14 @@ if [[ -f "$SSOT/joe.sh" && -z "${_SSOT_LOADED:-}" ]]; then
     ssot_load
 fi
 
+# ── 12. Show Welcome Banner (once per session) ──
+if [[ $- == *i* && -z "${SSOT_QUIET_LOGIN:-}" && -z "${SSOT_NO_BANNER:-}" && -z "${_COMMON_BANNER_SHOWN:-}" ]]; then
+    _COMMON_BANNER_SHOWN=1
+    if [[ -f "$SSOT/core/banner.sh" ]]; then
+        source "$SSOT/core/banner.sh" 2>/dev/null && ssot_welcome 2>/dev/null || true
+    fi
+fi
+
 if [[ "${JOE_ENV:-}" == "WSL" || "${JOE_ENV:-}" == "WSL2" || "${JOE_ENV:-}" == "USERLAND" ]]; then
     [[ -t 0 ]] && stty sane 2>/dev/null || true
 fi
