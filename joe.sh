@@ -246,10 +246,11 @@ ssot_load() {
         done
     fi
     
-    # Auto-show welcome banner (if interactive & not disabled)
-    if [[ $- == *i* && -z "${SSOT_QUIET:-}" && -z "${SSOT_NO_WELCOME:-}" ]]; then
+    # Auto-show welcome banner (if interactive & not disabled - ONCE only)
+    if [[ $- == *i* && -z "${SSOT_QUIET:-}" && -z "${SSOT_NO_WELCOME:-}" && -z "${_SSOT_WELCOME_SHOWN:-}" ]]; then
         if [[ -f "$SSOT/core/banner.sh" ]]; then
-            source "$SSOT/core/banner.sh" 2>/dev/null && ssot_welcome 2>/dev/null || true
+            _SSOT_WELCOME_SHOWN=1
+            source "$SSOT/core/banner.sh" 2>/dev/null && { [[ -z "${_SSOT_BANNER_AUTO_SHOWN:-}" ]] && ssot_welcome 2>/dev/null || true; } || true
         fi
     fi
 }

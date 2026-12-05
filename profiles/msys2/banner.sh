@@ -138,15 +138,25 @@ ssot_mini_status() {
     echo -e "${SSOT_DIM}[${SSOT_MODE:0:3}${blesh}]${SSOT_RESET}"
 }
 
+# Prevent double-loading
+if [[ -n "${_MSYS2_BANNER_LOADED:-}" ]]; then
+    return 0
+fi
+_MSYS2_BANNER_LOADED=1
+
 # Manual display function (call 'cup' to show)
 cup() {
+    # Prevent showing multiple times in same session
+    [[ -n "${_CUP_SHOWN:-}" ]] && return 0
+    _CUP_SHOWN=1
     ssot_banner
     ssot_status_box
     ssot_quick_menu
     echo ""
 }
 
-# Auto-display on login (if interactive and not quiet)
-if [[ $- == *i* && -z "${SSOT_QUIET_LOGIN:-}" && -z "${SSOT_NO_BANNER:-}" ]]; then
+# Auto-display on login (if interactive and not quiet - ONCE only)
+if [[ $- == *i* && -z "${SSOT_QUIET_LOGIN:-}" && -z "${SSOT_NO_BANNER:-}" && -z "${_MSYS2_WELCOME_SHOWN:-}" ]]; then
+    _MSYS2_WELCOME_SHOWN=1
     cup
 fi

@@ -183,6 +183,12 @@ ssot_full() {
     exec bash --login
 }
 
+# Prevent double-loading
+if [[ -n "${_SSOT_BANNER_LOADED:-}" ]]; then
+    return 0
+fi
+_SSOT_BANNER_LOADED=1
+
 # Short aliases (only if not already defined)
 if ! type min >/dev/null 2>&1; then
     alias min='ssot_min'
@@ -190,5 +196,8 @@ if ! type min >/dev/null 2>&1; then
     alias full='ssot_full'
 fi
 
-# Auto-show on load (if interactive and not disabled)
-# Profiles can call: [[ -f "$SSOT/core/banner.sh" ]] && source "$SSOT/core/banner.sh" && ssot_welcome
+# Auto-show on load (if interactive and not disabled - ONCE only)
+if [[ $- == *i* && -z "${SSOT_QUIET_LOGIN:-}" && -z "${SSOT_NO_BANNER:-}" && -z "${_SSOT_WELCOME_SHOWN:-}" ]]; then
+    _SSOT_WELCOME_SHOWN=1
+    ssot_welcome
+fi
