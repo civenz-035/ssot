@@ -727,8 +727,13 @@ _link_profile() {
 }
 
 # ── Link shell profiles ──
-# Symlink .bashrc (all environments)
-_link_profile "$HOME/.bashrc" "$PROFILE_DIR/.bashrc"
+# Symlink .bashrc (Windows uses dual-shell dispatcher so Git Bash & MSYS2 stay separate)
+if [[ "$JOE_ENV" == "GIT-BASH" || "$JOE_ENV" == "MSYS2" ]] && [[ -f "$SSOT/profiles/_common/windows-bashrc" ]]; then
+    _link_profile "$HOME/.bashrc" "$SSOT/profiles/_common/windows-bashrc" "true"
+    [[ ! -f "$HOME/.bash_profile" && -f "$PROFILE_DIR/.bash_profile" ]] && _link_profile "$HOME/.bash_profile" "$PROFILE_DIR/.bash_profile" "true"
+else
+    _link_profile "$HOME/.bashrc" "$PROFILE_DIR/.bashrc"
+fi
 
 # Symlink .zshrc (all environments except GIT-BASH)
 if [[ "$JOE_ENV" != "GIT-BASH" && -f "$PROFILE_DIR/.zshrc" ]]; then

@@ -372,7 +372,7 @@ cshell() {
 #   1. Termux / MuMu  (/data/data/com.termux exists)
 #   2. ACODEX         (apk) ← MUST be before WSL check
 #   3. WSL            (/proc/version contains "microsoft")
-#   4. GIT-BASH       ($MSYSTEM / $OSTYPE=msys)
+#   4. MSYS2 / GIT-BASH ($MSYSTEM / $OSTYPE=msys)
 #   5. UNKNOWN
 #
 # NOTE: ACODEX runs on WSL filesystem → /proc/version has "microsoft"
@@ -412,7 +412,11 @@ _check_JOE_ENV() {
             _result="WSL"
         fi
     elif [[ -n "${MSYSTEM:-}" ]] || [[ "${OSTYPE:-}" == "msys" ]] || [[ "$(uname -s 2>/dev/null)" =~ ^(MINGW|MSYS|CYGWIN) ]]; then
-        _result="GIT-BASH"
+        if [[ -x /usr/bin/pacman || -f /etc/pacman.conf ]]; then
+            _result="MSYS2"
+        else
+            _result="GIT-BASH"
+        fi
     elif command -v apt >/dev/null 2>&1; then
         _result="USERLAND"
     else

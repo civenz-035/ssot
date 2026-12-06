@@ -106,7 +106,15 @@ if [[ -d "$NVM_DIR" ]]; then
 fi
 
 # ── 7. Global Environment Manager (~/.local/bin/env -> ~/.env & ~/.env.secret) ──
+# Preserve profile-pinned JOE_ENV / MY_DEVICE on Windows dual-shell (Git Bash vs MSYS2)
+_profile_joe_env="${JOE_ENV:-}"
+_profile_my_device="${MY_DEVICE:-}"
 [[ -f "$HOME/.local/bin/env" ]] && source "$HOME/.local/bin/env"
+if [[ "$_profile_joe_env" == "GIT-BASH" || "$_profile_joe_env" == "MSYS2" ]]; then
+    export JOE_ENV="$_profile_joe_env"
+    [[ -n "$_profile_my_device" ]] && export MY_DEVICE="$_profile_my_device"
+fi
+unset _profile_joe_env _profile_my_device
 
 # ── 8. CRLF Self-Heal (non-Windows) & Single Load of joe.sh ──
 if [[ "${JOE_ENV:-}" != "GIT-BASH" && "${JOE_ENV:-}" != "MSYS2" ]]; then

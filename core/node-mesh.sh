@@ -17,6 +17,8 @@
 # 1. SSH PORT REGISTRY (Standard Multi-Node Ports)
 # ============================================================
 export SSH_WIN_PORT=22
+export SSH_GIT_BASH_PORT=23
+export SSH_MSYS2_PORT=24
 export SSH_MUMU_PORT=8020
 export SSH_ACODEX_PORT=8021
 export SSH_TERMUX_PORT=8022

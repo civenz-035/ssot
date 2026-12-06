@@ -147,7 +147,7 @@ _BLOCK_TMP="$(mktemp)"
                     _nh="127.0.0.1"
                 fi
                 ;;
-            window)
+            window|git-bash|msys2)
                 [[ "$LOCALHOST_WSL" == "true" ]] && _nh="127.0.0.1"
                 ;;
         esac

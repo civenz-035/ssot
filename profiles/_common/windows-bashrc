@@ -1,0 +1,15 @@
+# ============================================================
+# ~/.bashrc — SSOT Windows Dual-Shell Dispatcher
+# ============================================================
+# On Windows, Git Bash and MSYS2 share $HOME (%USERPROFILE%).
+# This dispatcher routes each shell to its own SSOT profile:
+#   - MSYS2    → profiles/msys2/.bashrc
+#   - Git Bash → profiles/git-bash/.bashrc
+# ============================================================
+export SSOT="${SSOT:-$HOME/ssot}"
+
+if [[ -x /usr/bin/pacman || -f /etc/pacman.conf ]]; then
+    [[ -f "$SSOT/profiles/msys2/.bashrc" ]] && source "$SSOT/profiles/msys2/.bashrc"
+else
+    [[ -f "$SSOT/profiles/git-bash/.bashrc" ]] && source "$SSOT/profiles/git-bash/.bashrc"
+fi
