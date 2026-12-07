@@ -5,7 +5,7 @@
 # ============================================================
 
 export BEDROCK_MANTLE_REGION="${BEDROCK_MANTLE_REGION:-ap-southeast-2}"
-export BEDROCK_PROXY_HOST="${BEDROCK_PROXY_HOST:-127.0.0.1}"
+export BEDROCK_PROXY_HOST="${BEDROCK_PROXY_HOST:-100.119.5.0}"
 export BEDROCK_PROXY_PORT="${BEDROCK_PROXY_PORT:-4098}"
 
 _oc_get_python() {
@@ -139,7 +139,7 @@ oc_proxy_start() {
 }
 
 oc_proxy_stop() {
-    local host="${BEDROCK_PROXY_HOST:-127.0.0.1}"
+    local host="${BEDROCK_PROXY_HOST:-100.119.5.0}"
     local port="${BEDROCK_PROXY_PORT:-4098}"
 
     # 1. Graceful shutdown via HTTP /shutdown endpoint (works on all envs)
@@ -312,7 +312,7 @@ oc_model_catalog() {
     cat << 'EOF'
 {
   "provider": "bedrock-mantle",
-  "base_url": "http://127.0.0.1:4098/v1",
+  "base_url": "http://100.119.5.0:4098/v1",
   "api_key": "sigv4-local",
   "models": [
     {"id": "qwen.qwen3-coder-480b-a35b-instruct", "name": "Qwen 3 Coder 480B", "tags": ["coding"]},
