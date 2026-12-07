@@ -135,7 +135,7 @@ print(response.choices[0].message.content)
 "
 
 # ใช้กับ curl
-curl http://127.0.0.1:4098/v1/chat/completions \
+curl http://100.119.5.0:4098/v1/chat/completions \
   -H "Authorization: Bearer sigv4-local" \
   -H "Content-Type: application/json" \
   -d '{"model": "deepseek.v3.1", "messages": [{"role": "user", "content": "Hello"}]}'
@@ -179,7 +179,7 @@ oc catalog
 # Output:
 # {
 #   "provider": "bedrock-mantle",
-#   "base_url": "http://127.0.0.1:4098/v1",
+#   "base_url": "http://100.119.5.0:4098/v1",
 #   "api_key": "sigv4-local",
 #   "models": [...],
 #   "default_model": "deepseek.v3.1"
@@ -195,7 +195,7 @@ oc catalog
 ```python
 import os
 os.environ["OPENAI_API_KEY"] = "sigv4-local"
-os.environ["OPENAI_BASE_URL"] = "http://127.0.0.1:4098/v1"
+os.environ["OPENAI_BASE_URL"] = "http://100.119.5.0:4098/v1"
 
 # ใช้ได้กับทุก framework ที่รองรับ OpenAI SDK
 from openai import OpenAI
@@ -211,7 +211,7 @@ agent = AssistantAgent("assistant", llm_config={
     "config_list": [{
         "model": "deepseek.v3.1",
         "api_key": "sigv4-local",
-        "base_url": "http://127.0.0.1:4098/v1"
+        "base_url": "http://100.119.5.0:4098/v1"
     }]
 })
 ```
