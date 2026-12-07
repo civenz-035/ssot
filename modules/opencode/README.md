@@ -120,7 +120,7 @@ oc cli models
 ```bash
 # Environment variables
 export OPENAI_API_KEY="sigv4-local"
-export OPENAI_BASE_URL="http://127.0.0.1:4098/v1"
+export OPENAI_BASE_URL="http://100.119.5.0:4098/v1"
 
 # ใช้กับ Python (openai SDK)
 pip install openai
