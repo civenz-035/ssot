@@ -7,6 +7,7 @@
 export JOE_ENV="GIT-BASH"
 export MY_DEVICE="git-bash"
 export SSOT="${SSOT:-$HOME/ssot}"
+export SSOT_NO_BANNER=1
 
 [[ -f "$SSOT/profiles/_common/bashrc.sh" ]] && source "$SSOT/profiles/_common/bashrc.sh"
 

@@ -84,8 +84,13 @@ if [[ -z "$_THIS_NODE" || -z "$_THIS_ENV" ]]; then
             _THIS_ENV="${_THIS_ENV:-WSL}"
         fi
     elif [[ -n "${MSYSTEM:-}" ]]; then
-        _THIS_NODE="${_THIS_NODE:-git-bash}"
-        _THIS_ENV="${_THIS_ENV:-GIT-BASH}"
+        if [[ -x /usr/bin/pacman || -f /etc/pacman.conf ]]; then
+            _THIS_NODE="${_THIS_NODE:-msys2}"
+            _THIS_ENV="${_THIS_ENV:-MSYS2}"
+        else
+            _THIS_NODE="${_THIS_NODE:-git-bash}"
+            _THIS_ENV="${_THIS_ENV:-GIT-BASH}"
+        fi
     else
         _THIS_NODE="${_THIS_NODE:-$(hostname 2>/dev/null | tr '[:upper:]' '[:lower:]' || echo 'unknown')}"
         _THIS_ENV="${_THIS_ENV:-UNKNOWN}"

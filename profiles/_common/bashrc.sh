@@ -35,6 +35,10 @@ case "${JOE_ENV:-}" in
             esac
         done
         unset _gfw_p
+        export MSYS="${MSYS:-winsymlinks:nativestrict}"
+        ;;
+    MSYS2)
+        export MSYS="${MSYS:-winsymlinks:nativestrict}"
         ;;
 esac
 
@@ -156,8 +160,8 @@ if [[ "${JOE_ENV:-}" == "WSL" || "${JOE_ENV:-}" == "WSL2" || "${JOE_ENV:-}" == "
     [[ -t 0 ]] && stty sane 2>/dev/null || true
 fi
 
-# ── 11. Show Welcome Banner (once per session) ──
-if [[ $- == *i* && -z "${SSOT_QUIET_LOGIN:-}" && -z "${SSOT_NO_BANNER:-}" && -z "${_COMMON_BANNER_SHOWN:-}" ]]; then
+# ── 11. Show Welcome Banner (opt-in via SSOT_SHOW_BANNER=1) ──
+if [[ $- == *i* && "${SSOT_SHOW_BANNER:-0}" == "1" && -z "${SSOT_QUIET_LOGIN:-}" && -z "${SSOT_NO_BANNER:-}" && -z "${_COMMON_BANNER_SHOWN:-}" ]]; then
     _COMMON_BANNER_SHOWN=1
     if [[ -f "$SSOT/core/banner.sh" ]]; then
         source "$SSOT/core/banner.sh" 2>/dev/null && ssot_welcome 2>/dev/null || true

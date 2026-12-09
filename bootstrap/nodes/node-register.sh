@@ -90,7 +90,11 @@ _detect_identity() {
                 joe_env="WSL"
             fi
         elif [[ -n "${MSYSTEM:-}" ]] || [[ "$OSTYPE" == "msys" ]]; then
-            joe_env="GIT-BASH"
+            if [[ -x /usr/bin/pacman || -f /etc/pacman.conf ]]; then
+                joe_env="MSYS2"
+            else
+                joe_env="GIT-BASH"
+            fi
         else
             joe_env="LINUX"
         fi
@@ -109,6 +113,7 @@ _detect_identity() {
             WSL2)     device_name="wsl2" ;;
             ACODEX)   device_name="acodex" ;;
             GIT-BASH) device_name="git-bash" ;;
+            MSYS2)    device_name="msys2" ;;
             *)        device_name="$(hostname 2>/dev/null | tr '[:upper:]' '[:lower:]' || echo "$joe_env" | tr '[:upper:]' '[:lower:]')" ;;
         esac
     fi

@@ -45,28 +45,26 @@ if [[ -z "${SSOT_MODE:-}" ]]; then
     case "${JOE_ENV:-}" in
         GIT-BASH|MSYS2|MINGW*)
             export SSOT_MODE="${SSOT_MODE:-standard}"
-            # Windows: prefer speed but keep useful features
-            export SSOT_LAZY_MODULES="${SSOT_LAZY_MODULES:-1}"
+            export SSOT_LAZY_MODULES="${SSOT_LAZY_MODULES:-0}"
             export SSOT_NO_BLESH="${SSOT_NO_BLESH:-1}"
             export SSOT_BASH_COMPLETION="${SSOT_BASH_COMPLETION:-1}"
             ;;
         TERMUX|MUMU|OPPO|ACODEX|REDMI)
             export SSOT_MODE="${SSOT_MODE:-minimal}"
-            # Mobile: fastest possible
-            export SSOT_LAZY_MODULES="${SSOT_LAZY_MODULES:-1}"
+            export SSOT_LAZY_MODULES="${SSOT_LAZY_MODULES:-0}"
             export SSOT_NO_BLESH="${SSOT_NO_BLESH:-1}"
             export SSOT_BASH_COMPLETION="${SSOT_BASH_COMPLETION:-0}"
             ;;
         WSL|WSL2)
             export SSOT_MODE="${SSOT_MODE:-standard}"
-            export SSOT_LAZY_MODULES="${SSOT_LAZY_MODULES:-1}"
+            export SSOT_LAZY_MODULES="${SSOT_LAZY_MODULES:-0}"
             export SSOT_NO_BLESH="${SSOT_NO_BLESH:-1}"
             export SSOT_BASH_COMPLETION="${SSOT_BASH_COMPLETION:-1}"
             ;;
         *)
             # Default for unknown
             export SSOT_MODE="${SSOT_MODE:-standard}"
-            export SSOT_LAZY_MODULES="${SSOT_LAZY_MODULES:-1}"
+            export SSOT_LAZY_MODULES="${SSOT_LAZY_MODULES:-0}"
             ;;
     esac
 fi
@@ -138,13 +136,14 @@ ssot_load_category() {
     local _mod_sh=""
     
     # Skip if already loaded this session
-    local _loaded_flag="_SSOT_${_cat^^}_LOADED"
-    [[ "${!_loaded_flag}" == "1" ]] && return 0
+    local _cat_key="${_cat//-/_}"
+    local _loaded_flag="_SSOT_${_cat_key^^}_LOADED"
+    [[ "${!_loaded_flag:-}" == "1" ]] && return 0
     
     if [[ -d "$SSOT/modules/$_cat" ]]; then
         while IFS= read -r _mod_sh; do
             [[ -f "$_mod_sh" ]] || continue
-            [[ "${_mod_sh##*/}" == "00-fm-loader.sh" ]] && continue
+            [[ "${_mod_sh##*/}" == "00-fm-loader.sh" || "${_mod_sh##*/}" == "bash-manager.sh" ]] && continue
             source "$_mod_sh" 2>/dev/null
         done < <(find "$SSOT/modules/$_cat" -maxdepth 1 -type f -name "*.sh" ! -name ".*" | LC_ALL=C sort)
         
@@ -166,7 +165,7 @@ ssot_load() {
     fi
 
     local SHOW_LOAD="${1:-}"
-    local EAGER_LOAD="${2:-false}"  # Set to "true" to eager-load all modules
+    local EAGER_LOAD="${2:-true}"  # Eager-load all modules by default (bash-manager.sh stays lazy)
     
     # Core files always loaded eagerly (essential - ~3,000 lines)
     local -a eager_files=(
@@ -222,10 +221,25 @@ ssot_load() {
             fi
         }
     else
-        # Eager load all modules
+        # Eager load all modules (bash-manager.sh stays lazy via 00-fm-loader.sh)
         for _cat in system dev file-manager personal; do
             ssot_load_category "$_cat"
         done
+        if [[ -d "$SSOT/modules" ]]; then
+            local _extra_sh=""
+            while IFS= read -r _extra_sh; do
+                [[ -f "$_extra_sh" ]] || continue
+                case "${_extra_sh##*/}" in
+                    install.sh|install-*.sh|setup-*.sh|bedrock-cli.sh) continue ;;
+                esac
+                source "$_extra_sh" 2>/dev/null
+            done < <(find "$SSOT/modules" -mindepth 2 -type f -name "*.sh" \
+                ! -path "$SSOT/modules/system/*" \
+                ! -path "$SSOT/modules/dev/*" \
+                ! -path "$SSOT/modules/file-manager/*" \
+                ! -path "$SSOT/modules/personal/*" \
+                ! -name ".*" | LC_ALL=C sort)
+        fi
     fi
 
     # Optional visual load

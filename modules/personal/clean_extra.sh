@@ -68,26 +68,79 @@ link_check(){
 }
 
 
+# ─── Inner helpers: native symlink + link map applicator ─────────────────────
+_ssot_ln_sf(){
+    local src="$1" dst="$2"
+    if [[ "${JOE_ENV:-}" == "GIT-BASH" || "${JOE_ENV:-}" == "MSYS2" || -n "${MSYSTEM:-}" ]]; then
+        MSYS=winsymlinks:nativestrict ln -sf "$src" "$dst"
+    else
+        ln -sf "$src" "$dst"
+    fi
+}
+
+_ssot_apply_links(){
+    local home_dir="$1" force="$2"
+    local -n _links_ref="$3"
+    local target target_path source
+
+    for target in "${!_links_ref[@]}"; do
+        target_path="${target/#$home_dir/\~}"
+        if [[ -L "$target" ]]; then
+            rm -f "$target" && cn 250 b "cleaned symlink: $target_path"
+        elif [[ -e "$target" ]]; then
+            if [[ "$force" == "1" ]]; then
+                rm -f "$target" && cn 250 b "removed regular file: $target_path"
+            else
+                cn 214 b "skip non-symlink (preserving): $target_path"
+            fi
+        fi
+    done
+
+    mkdir -p "$home_dir/.local/bin"
+
+    for target in "${!_links_ref[@]}"; do
+        source="${_links_ref[$target]}"
+        if [[ -e "$target" && ! -L "$target" ]]; then
+            continue
+        fi
+        if [[ -e "$source" ]]; then
+            _ssot_ln_sf "$source" "$target" && cn lg b "linked ${source/#$home_dir/\~} -> ${target/#$home_dir/\~}"
+        else
+            cn 1 b "source not found: ${source/#$home_dir/\~}"
+        fi
+    done
+}
+
 # ─── Inner helper: run one subcommand for a given HOME_DIR ───────────────────
 _link_all_run(){
     local HOME_DIR="$1"; shift    # first arg = resolved home path
     local subcmd="$1";  shift     # second arg = subcommand flag
-    local extra_arg="${1:-}"      # optional arg (e.g. directory for -c)
+    local extra_arg="${1:-}"      # optional arg (e.g. directory for -c, or -f)
+    local force="0"
+    if [[ "$extra_arg" == "-f" || "$extra_arg" == "--force" ]]; then
+        force="1"
+        extra_arg="${2:-}"
+    fi
 
     cn 45 b "── [${HOME_DIR}] ──"
 
     case "$subcmd" in
         -r|--relink-ssot)
             local ssot_dir="$HOME_DIR/ssot"
-            local node_host="${NODE_HOST:-$(echo "${JOE_ENV:-wsl2}" | tr '[:upper:]' '[:lower:]')}"
+            local node_host="${MY_DEVICE:-$(echo "${JOE_ENV:-wsl2}" | tr '[:upper:]' '[:lower:]')}"
+            [[ "$node_host" == "window" ]] && node_host="$(echo "${JOE_ENV:-git-bash}" | tr '[:upper:]' '[:lower:]')"
 
             if [[ ! -d "$ssot_dir" ]]; then
                 cn 1 b "SSOT directory not found: $ssot_dir"; return 1
             fi
 
+            local bashrc_src="$ssot_dir/profiles/$node_host/.bashrc"
+            if [[ ( "$node_host" == "git-bash" || "$node_host" == "msys2" ) && -f "$ssot_dir/profiles/_common/windows-bashrc" ]]; then
+                bashrc_src="$ssot_dir/profiles/_common/windows-bashrc"
+            fi
+
             local -A links=(
-                ["$HOME_DIR/.bashrc"]="$ssot_dir/profiles/$node_host/.bashrc"
-                ["$HOME_DIR/.zshrc"]="$ssot_dir/profiles/$node_host/.zshrc"
+                ["$HOME_DIR/.bashrc"]="$bashrc_src"
                 ["$HOME_DIR/.local/bin/joe"]="$ssot_dir/joe.sh"
                 ["$HOME_DIR/.local/bin/node-status"]="$ssot_dir/bootstrap/nodes/node-status.sh"
                 ["$HOME_DIR/.local/bin/node-register"]="$ssot_dir/bootstrap/nodes/node-register.sh"
@@ -100,26 +153,11 @@ _link_all_run(){
                 ["$ssot_dir/.env"]="$HOME_DIR/.env"
                 ["$ssot_dir/.env.secret"]="$HOME_DIR/.env.secret"
             )
+            if [[ -f "$ssot_dir/profiles/$node_host/.zshrc" ]]; then
+                links["$HOME_DIR/.zshrc"]="$ssot_dir/profiles/$node_host/.zshrc"
+            fi
 
-            for target in "${!links[@]}"; do
-                local target_path="${target/#$HOME_DIR/\~}"
-                if [[ -L "$target" ]]; then
-                    rm -f "$target" && cn 250 b "cleaned symlink: $target_path"
-                elif [[ -e "$target" ]]; then
-                    cn 214 b "skip non-symlink (preserving): $target_path"
-                fi
-            done
-
-            mkdir -p "$HOME_DIR/.local/bin"
-
-            for target in "${!links[@]}"; do
-                local source="${links[$target]}"
-                if [[ -e "$source" ]]; then
-                    ln -sf "$source" "$target" && cn lg b "linked ${source/#$HOME_DIR/\~} -> ${target/#$HOME_DIR/\~}"
-                else
-                    cn 1 b "source not found: ${source/#$HOME_DIR/\~}"
-                fi
-            done
+            _ssot_apply_links "$HOME_DIR" "$force" links
             ;;
 
         -rm|--relink-math)
@@ -138,25 +176,7 @@ _link_all_run(){
                 ["$mth_dir/.env.secret"]="$HOME_DIR/.env.secret"
             )
 
-            for target in "${!links[@]}"; do
-                local target_path="${target/#$HOME_DIR/\~}"
-                if [[ -L "$target" ]]; then
-                    rm -f "$target" && cn 250 b "cleaned symlink: $target_path"
-                elif [[ -e "$target" ]]; then
-                    cn 214 b "skip non-symlink (preserving): $target_path"
-                fi
-            done
-
-            mkdir -p "$HOME_DIR/.local/bin"
-
-            for target in "${!links[@]}"; do
-                local source="${links[$target]}"
-                if [[ -e "$source" ]]; then
-                    ln -sf "$source" "$target" && cn lg b "linked ${source/#$HOME_DIR/\~} -> ${target/#$HOME_DIR/\~}"
-                else
-                    cn 1 b "source not found: ${source/#$HOME_DIR/\~}"
-                fi
-            done
+            _ssot_apply_links "$HOME_DIR" "$force" links
             ;;
 
         -c|--check)
@@ -183,23 +203,27 @@ _link_all_run(){
             ;;
 
         *)
-            echo "Usage: link_all {[-wsl|-wsl2|-gb]...} {-r|--relink-ssot | -rm|--relink-math | -c|--check [dir] | -s|--show}"
+            echo "Usage: link_all {[-wsl|-wsl2|-gb]...} [-f|--force] {-r|--relink-ssot | -rm|--relink-math | -c|--check [dir] | -s|--show}"
             ;;
     esac
 }
+alias ssot-link='_link_all_run'
+
 
 # ─── Public entry: collect devices → loop ────────────────────────────────────
 link_all(){
     local -a devices=()   # เก็บ resolved home paths ทุก device ที่ระบุ
     local subcmd=""
     local extra_arg=""
+    local force_flag=""
 
-    # Phase 1: collect device flags (รับได้หลายตัว ลำดับใดก็ได้)
+    # Phase 1: collect device flags & optional -f (รับได้หลายตัว ลำดับใดก็ได้)
     while (( $# > 0 )); do
         case "$1" in
             -wsl|--wsl)      devices+=("${hwsl:-$HOME}");  shift ;;
             -wsl2|--wsl2)    devices+=("${hwsl2:-$HOME}"); shift ;;
             -gb|--git-bash)  devices+=("${hpc:-$HOME}");   shift ;;
+            -f|--force)      force_flag="-f";              shift ;;
             *) break ;;
         esac
     done
@@ -209,10 +233,19 @@ link_all(){
 
     # Phase 2: parse subcommand
     subcmd="${1:-}"; shift || true
-    extra_arg="${1:-}"
+    while (( $# > 0 )); do
+        case "$1" in
+            -f|--force) force_flag="-f"; shift ;;
+            *) extra_arg="$1"; shift ;;
+        esac
+    done
 
     # Phase 3: run subcommand for each device
     for HOME_DIR in "${devices[@]}"; do
-        _link_all_run "$HOME_DIR" "$subcmd" "$extra_arg"
+        if [[ -n "$force_flag" ]]; then
+            _link_all_run "$HOME_DIR" "$subcmd" "$force_flag" "$extra_arg"
+        else
+            _link_all_run "$HOME_DIR" "$subcmd" "$extra_arg"
+        fi
     done
 }
