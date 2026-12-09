@@ -192,7 +192,7 @@ cat << 'EOF' > "$CONFIG_FILE"
       "npm": "@ai-sdk/openai-compatible",
       "name": "Bedrock Mantle (Local SigV4)",
       "options": {
-        "baseURL": "http://127.0.0.1:4098/v1",
+        "baseURL": "http://100.119.5.0:4098/v1",
         "apiKey": "sigv4-local"
       },
       "models": {
@@ -256,7 +256,7 @@ cat << 'EOF' > "$CONFIG_FILE"
       "npm": "@ai-sdk/openai-compatible",
       "name": "Bedrock Mantle US-East-1 (Local SigV4)",
       "options": {
-        "baseURL": "http://127.0.0.1:4098/us-east-1/v1",
+        "baseURL": "http://100.119.5.0:4098/us-east-1/v1",
         "apiKey": "sigv4-local"
       },
       "models": {
