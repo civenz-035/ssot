@@ -143,7 +143,9 @@ for _extra_bin in \
     "$HOME/.local/bin" \
     "$HOME/.opencode/bin" \
     "$HOME/.local/lib/openclaw/bin" \
-    "$HOME/.local/share/pnpm/bin"
+    "$HOME/.local/share/pnpm/bin" \
+    "$HOME/AppData/Local/hermes/bin" \
+    "$HOME/AppData/Local/Programs/Amazon/AWSCLIV2"
 do
     if [[ -d "$_extra_bin" ]]; then
         case ":${PATH}:" in
