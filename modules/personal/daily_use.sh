@@ -564,18 +564,11 @@ sound_cut_(){
     ffmpeg -i "${input}" -vn -ar 44100 -ac 2 -b:a 192k "${out_dir}/${output_name}.mp3"
  }
 
- sc_(){
-    local f=("$(find "/mnt/c/Users/User/Desktop/screenshots/screen/" -iname "*.mp4")")
-    for f_ in "${f[@]}"; do
-        echo "$f_"\n
-        sound_cut "$f_"
-    done    
+ 
 
- }
-
-commit_all() {
+gcommit() {
     local msg="${1:-chore: auto update}"
-    local projects=("whatsapp-gateway" "bedrock-mantle-proxy")
+    local projects=("whatsapp-gateway" "bedrock-mantle-proxy" "personal-agent" "dice-dashboard")
     local proj project_dir
 
     for proj in "${projects[@]}"; do
@@ -586,7 +579,7 @@ commit_all() {
         if [[ -z "$(git -C "$project_dir" status --porcelain)" ]]; then
             echo "✓ clean (nothing to commit)"
             continue
-        fi
+    fi
 
         git -C "$project_dir" add -A && \
         git -C "$project_dir" commit -m "$msg" && \

@@ -115,6 +115,7 @@ esac
 # ============================================================
 # 1.5 DERIVED PATHS (per JOE_ENV) — migrated from joe.sh
 # ============================================================
+        export agent_dir="$HOME/personal-agent"
 case "$JOE_ENV" in
     TERMUX)
         export DASHBOARD_DIR="$HOME/dashboard"
@@ -170,6 +171,13 @@ case "$JOE_ENV" in
         export MAIN_SYNC_DIR="$hpc/DESKTOP/main_sync"
         export home="$HOME"
         export SSH_PORT=2222
+        ;;
+    DICE-LAB)
+        export agent_dir="$HOME/dist/projects/personal-agent"
+        export OBSIDIAN_VAULT="$hpc/DESKTOP/obsidian/alphadev_vaults"
+        export home="$HOME"
+        export MAIN_SYNC_DIR="$hpc/DESKTOP/main_sync"
+        export SSH_PORT=2223
         ;;
     *)
         export DASHBOARD_DIR="$HOME/dashboard"
@@ -421,6 +429,8 @@ export agt="$HOME/agent"
 export wbot="$HOME/whatsapp-gateway"
 export cupid="$HOME/whatsapp-gateway"
 export bd_proxy="$HOME/bedrock-mantle-proxy"
+export dice_dir="$HOME/dice-dashboard"
+
 
 
 if command -v rc >/dev/null 2>&1; then

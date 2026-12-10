@@ -274,30 +274,70 @@ ssot_load_all() {
 }
 
 # ── Step 5: Global Shell Reload Helpers (pp / qpp / epp) ──
+#   pp  (default) : Mode 1 — ล้างจอแล้ว reload rc ใหม่ทั้งหมด
+#   qpp (-q)      : Mode 2 — source rc ใหม่อัปเดตที่เพิ่งแก้โดยไม่ล้างจอ
+#   epp (-e)      : ล้างจอแล้ว exec shell ใหม่ทั้งโปรเซส
 refresh_shell() {
+    local mode="full"
+    local rc_file="$HOME/.bashrc"
+    local shell_bin="bash"
+
+    if [[ -n "${ZSH_VERSION:-}" ]]; then
+        rc_file="$HOME/.zshrc"
+        shell_bin="zsh"
+    fi
+
     while (( $# > 0 )); do
         case "$1" in
+            -q|--quick)
+                mode="quick"
+                shift
+                ;;
+            -e|--exec)
+                mode="exec"
+                shift
+                ;;
             -p|--profile|-l|--load)
                 LOAD_LIST="${2:-}"
                 shift 2
                 ;;
-            -q|--quick)
-                _C --shell -d "source \"$HOME/.zshrc\"" "source \"$HOME/.bashrc\""
-                return
-                ;;
-            -e|--exec)
-                _C --shell -d "exec zsh" "exec bash"
-                return
+            -h|--help)
+                printf '%s\n' \
+                    "Usage: refresh_shell [-q|--quick] [-e|--exec] [-l|--load LIST]" \
+                    "  pp          ล้างจอ + reload shell ใหม่" \
+                    "  qpp (-q)    source rc ใหม่แบบไม่ล้างจอ" \
+                    "  epp (-e)    ล้างจอ + exec $shell_bin ใหม่ทั้งโปรเซส"
+                return 0
                 ;;
             *)
                 LOAD_LIST="${1:-}"
-                shift 1
+                shift
                 ;;
         esac
     done
 
-    clear
-    _C -s -d "[[ -f \"$HOME/.zshrc\" ]] && source \"$HOME/.zshrc\"" "[[ -f \"$HOME/.bashrc\" ]] && source \"$HOME/.bashrc\""
+    case "$mode" in
+        quick)
+            if [[ -f "$rc_file" ]]; then
+                source "$rc_file"
+            else
+                source "$SSOT/joe.sh"
+            fi
+            ;;
+        exec)
+            clear
+            exec "$shell_bin"
+            ;;
+        full)
+            clear
+            unset _COMMON_BANNER_SHOWN
+            if [[ -f "$rc_file" ]]; then
+                source "$rc_file"
+            else
+                source "$SSOT/joe.sh"
+            fi
+            ;;
+    esac
 }
 alias pp='refresh_shell'
 alias qpp='refresh_shell -q'

@@ -37,6 +37,7 @@ alias sdc='cd "$SDCARD_PATH" && pwd'
 alias cdboom='cd "$boom"'
 alias bkboom='cd "$bk_boom"'
 
+
 # ── 3. System & File Manager ──
 alias ktmux='tmux kill-server'
 ll() { fm lsa "$@"; }
@@ -114,3 +115,5 @@ alias wrc="winrate_cal"
 
 alias cupd='cd $cupid && pwd'
 alias bdp='cd $bd_proxy && pwd'
+alias agent='cd $agent_dir && pwd'
+alias dice-db='cd $dice_dir && pwd'
