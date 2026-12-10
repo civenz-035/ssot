@@ -186,7 +186,7 @@ case "${1:-help}" in
                 dice_exec "cat ~/bedrock-mantle-proxy/logs/bedrock_proxy.log 2>/dev/null | tail -${1:-50}" 
                 ;;
             health|check)
-                dice_exec "curl -s http://100.119.5.0:4098/health 2>/dev/null || echo 'Bedrock Proxy not responding'"
+                dice_exec "curl -s \"${BEDROCK_PROXY_URL:-http://${BEDROCK_PROXY_HOST:-${TAILSCALE_IP_DICE_LAB:-100.119.5.0}}:${BEDROCK_PROXY_PORT:-4098}}/health\" 2>/dev/null || echo 'Bedrock Proxy not responding'"
                 ;;
             chat|ask|run)
                 shift

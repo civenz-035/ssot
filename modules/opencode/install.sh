@@ -183,16 +183,17 @@ if [[ -f "$CONFIG_FILE" ]]; then
     _info "Backed up existing config to ${CONFIG_FILE}.bak"
 fi
 
-cat << 'EOF' > "$CONFIG_FILE"
+_proxy_url="${BEDROCK_PROXY_URL:-http://${BEDROCK_PROXY_HOST:-${TAILSCALE_IP_DICE_LAB:-100.119.5.0}}:${BEDROCK_PROXY_PORT:-4098}}"
+cat << EOF > "$CONFIG_FILE"
 {
-  "$schema": "https://opencode.ai/config.json",
+  "\$schema": "https://opencode.ai/config.json",
   "shell": "bash",
   "provider": {
     "bedrock-mantle": {
       "npm": "@ai-sdk/openai-compatible",
       "name": "Bedrock Mantle (Local SigV4)",
       "options": {
-        "baseURL": "http://100.119.5.0:4098/v1",
+        "baseURL": "${_proxy_url}/v1",
         "apiKey": "sigv4-local"
       },
       "models": {
@@ -256,7 +257,7 @@ cat << 'EOF' > "$CONFIG_FILE"
       "npm": "@ai-sdk/openai-compatible",
       "name": "Bedrock Mantle US-East-1 (Local SigV4)",
       "options": {
-        "baseURL": "http://100.119.5.0:4098/us-east-1/v1",
+        "baseURL": "${_proxy_url}/us-east-1/v1",
         "apiKey": "sigv4-local"
       },
       "models": {

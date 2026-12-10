@@ -5,7 +5,7 @@
 # ============================================================
 
 export BEDROCK_MANTLE_REGION="${BEDROCK_MANTLE_REGION:-ap-southeast-2}"
-export BEDROCK_PROXY_HOST="${BEDROCK_PROXY_HOST:-100.119.5.0}"
+export BEDROCK_PROXY_HOST="${BEDROCK_PROXY_HOST:-${TAILSCALE_IP_DICE_LAB:-100.119.5.0}}"
 export BEDROCK_PROXY_PORT="${BEDROCK_PROXY_PORT:-4098}"
 
 _oc_get_python() {
@@ -309,10 +309,11 @@ EOF
 # ── Model Catalog for AI Agents ─────────────────────────────────
 # Returns JSON suitable for Hermes/plugins to consume
 oc_model_catalog() {
-    cat << 'EOF'
+    local _proxy_url="${BEDROCK_PROXY_URL:-http://${BEDROCK_PROXY_HOST}:${BEDROCK_PROXY_PORT}}"
+    cat << EOF
 {
   "provider": "bedrock-mantle",
-  "base_url": "http://100.119.5.0:4098/v1",
+  "base_url": "${_proxy_url}/v1",
   "api_key": "sigv4-local",
   "models": [
     {"id": "qwen.qwen3-coder-480b-a35b-instruct", "name": "Qwen 3 Coder 480B", "tags": ["coding"]},

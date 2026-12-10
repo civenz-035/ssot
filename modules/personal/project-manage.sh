@@ -9,3 +9,5 @@ for p in "${projects[@]}"; do
     cn lg b --bg 235 " $p "
 done
 }
+
+#declare -p BEDROCK_PROXY_HOST

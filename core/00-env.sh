@@ -284,9 +284,9 @@ export MATH_DEFAULT_MODE="${MATH_DEFAULT_MODE:-round}"   # round | up | down
 # Default values - can be overridden in ~/.env.secret
 # Used by: ~/bedrock-mantle-proxy, modules/opencode/opencode.sh
 export BEDROCK_MANTLE_REGION="${BEDROCK_MANTLE_REGION:-ap-southeast-2}"
-export BEDROCK_PROXY_HOST="${BEDROCK_PROXY_HOST:-100.119.5.0}"
+export BEDROCK_PROXY_HOST="${BEDROCK_PROXY_HOST:-${TAILSCALE_IP_DICE_LAB:-100.119.5.0}}"
 export BEDROCK_PROXY_PORT="${BEDROCK_PROXY_PORT:-4098}"
-export BEDROCK_PROXY_URL="http://${BEDROCK_PROXY_HOST}:${BEDROCK_PROXY_PORT}"
+export BEDROCK_PROXY_URL="${BEDROCK_PROXY_URL:-http://${BEDROCK_PROXY_HOST}:${BEDROCK_PROXY_PORT}}"
 export BEDROCK_MANTLE_MODEL="${BEDROCK_MANTLE_MODEL:-deepseek.v3.1}"
 
 # ============================================================
