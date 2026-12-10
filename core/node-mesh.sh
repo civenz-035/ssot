@@ -250,7 +250,7 @@ resolve_remote_path() {
     local node="${1:-}"
     local path="${2:-}"
     case "$node" in
-        w|win|window|WINDOW|gb|gitbash)
+        w|win|window|WINDOW|gb|git-bash|msys2|MSYS2)
             path_to_win "$path"
             ;;
         wsl|WSL|wsl2|WSL2)
