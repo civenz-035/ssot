@@ -50,7 +50,7 @@ export TERM="${TERM:-xterm-256color}"
 # ── 4. Bash Line Editor (ble.sh — optional for autocomplete/history) ──
 # Eager load if SSOT_NO_BLESH != 1, otherwise manual `blesh` command
 if [[ $- == *i* && -f "$HOME/.local/share/blesh/ble.sh" && -z "${BLE_VERSION-}" ]]; then
-    blesh() {
+    ble() {
         unset -f blesh 2>/dev/null
         source "$HOME/.local/share/blesh/ble.sh" --attach=none
         case "${JOE_ENV:-}" in
