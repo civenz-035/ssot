@@ -66,7 +66,7 @@ if [[ $- == *i* && -f "$HOME/.local/share/blesh/ble.sh" && -z "${BLE_VERSION-}" 
     
     # Auto-load if in full mode
     if [[ "${SSOT_NO_BLESH:-}" != "1" && "${SSOT_MODE:-}" == "full" ]]; then
-        blesh
+        ble
     fi
 fi
 

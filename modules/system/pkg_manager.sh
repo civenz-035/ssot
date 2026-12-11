@@ -103,13 +103,13 @@ pkg_manager() {
             [[ "$pkg" == "openssl" ]] && termux_pkg="openssl-tool"
             pkg install -y "$termux_pkg"
             ;;
-        WSL)
+        WSL|DICE-LAB)
             sudo apt update && sudo apt upgrade -y && sudo apt install -y "$pkg"
             ;;
         ACODEX)
             apk update && apk add "$apk_pkg"
             ;;
-        GIT-BASH)
+        GIT-BASH|MSYS2)
             if command -v pacman >/dev/null 2>&1; then
                 pacman -Syu --noconfirm "$pacman_pkg"
             elif command -v powershell.exe >/dev/null 2>&1; then

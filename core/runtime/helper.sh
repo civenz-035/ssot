@@ -601,5 +601,7 @@ _check_func() {
 if [[ -f "${SSOT:-$HOME/ssot}/core/runtime/checker.sh" ]]; then
     _check -f "${SSOT:-$HOME/ssot}/core/runtime/checker.sh"
 fi
-
+if [[ -f "${SSOT:-$HOME/ssot}/core/runtime/lazy_load.sh" ]]; then
+    _check -f "${SSOT:-$HOME/ssot}/core/runtime/lazy_load.sh"
+fi
 
