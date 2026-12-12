@@ -1,5 +1,5 @@
 
-# Cupid Identity — VSCode
+# Cupid Identity -
 
 
 ## User
