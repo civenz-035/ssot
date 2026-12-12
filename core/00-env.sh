@@ -115,7 +115,7 @@ esac
 # ============================================================
 # 1.5 DERIVED PATHS (per JOE_ENV) — migrated from joe.sh
 # ============================================================
-        export agent_dir="$HOME/personal-agent"
+        
 case "$JOE_ENV" in
     TERMUX)
         export DASHBOARD_DIR="$HOME/dashboard"
@@ -173,7 +173,6 @@ case "$JOE_ENV" in
         export SSH_PORT=2222
         ;;
     DICE-LAB)
-        export agent_dir="$HOME/dist/projects/personal-agent"
         export OBSIDIAN_VAULT="$hpc/DESKTOP/obsidian/alphadev_vaults"
         export home="$HOME"
         export MAIN_SYNC_DIR="$hpc/DESKTOP/main_sync"
@@ -215,6 +214,9 @@ export bin="$HOME/.local/bin"
 export pc_bin="$hpc/.local/bin"
 export wsl_bin="$hwsl/.local/bin"
 export wsl2_bin="$hwsl2/.local/bin"
+export agent_dir="$HOME/personal-agent"
+
+
 
 if [[ -n "${ZSH_VERSION:-}" ]]; then
     export _SHELL="zsh"
