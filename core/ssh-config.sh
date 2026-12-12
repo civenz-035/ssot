@@ -81,6 +81,11 @@ node_resolve() {
             TARGET_PORT="${NODE_ACODEX_PORT:-8021}"
             TARGET_USER="$NODE_ACODEX_USER"
             ;;
+        dl|dice-lab|DICE-LAB)
+            TARGET_HOST="$NODE_DICE_LAB_HOST"
+            TARGET_PORT="${NODE_DICE_LAB_PORT:-22}"
+            TARGET_USER="$NODE_DICE_LAB_USER"
+            ;;   
         *)
             cn r b "Error: Unknown node '$target'"
             echo "Usage: <termux|window|mumu|wsl|wsl2|oppo|acodex> (or alias: t, w, m, wsl)" >&2

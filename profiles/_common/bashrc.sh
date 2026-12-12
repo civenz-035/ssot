@@ -169,5 +169,5 @@ if [[ $- == *i* && "${SSOT_SHOW_BANNER:-0}" == "1" && -z "${SSOT_QUIET_LOGIN:-}"
         source "$SSOT/core/banner.sh" 2>/dev/null && ssot_welcome 2>/dev/null || true
     fi
 fi
-
+ble 2>/dev/null
 unset _SSOT_RC_LOADING _JOE_LOADED_IN_RC

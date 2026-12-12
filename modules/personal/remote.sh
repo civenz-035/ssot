@@ -9,7 +9,7 @@
 
 
 # ฟังก์ชันดึง PID จากหมายเลข Port บน Git Bash (Windows)
-get_port_pid() {
+get_pid() {
     local port=$1
     netstat -ano | tr -d '\r' | awk -v p=":${port}$" '$2 ~ p && $4 == "LISTENING" {print $5; exit}'
 }
@@ -38,5 +38,3 @@ ensure_port_running() {
     # ensure_port_running 3000 "npm run dev &"
 #fi
 
-#remote ไป aws lightsail
-alias aws-ls="ssh dice-lab"
