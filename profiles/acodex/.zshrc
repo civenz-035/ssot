@@ -12,3 +12,10 @@ export SSOT="${SSOT:-$HOME/ssot}"
 
 # Added by simulator install script
 [[ -f '/home/simulator/lib/alias.sh' ]] && source '/home/simulator/lib/alias.sh'
+
+# maths-helper aliases (ACodex mode)
+alias mth='python3 "$HOME/.maths-helper/maths.py" mth'
+alias calc='python3 "$HOME/.maths-helper/maths.py" mth'
+alias math='python3 "$HOME/.maths-helper/maths.py" mth'
+alias slv='"$HOME/.maths-helper/maths.sh" slv'
+alias solve='"$HOME/.maths-helper/maths.sh" slv'
