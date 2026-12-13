@@ -279,7 +279,7 @@ multi_git_manager() {
 # ALIASES
 alias gu='multi_git_manager'
 
-quick_git_workflow(){
+gg(){
     local flag=""
     local msg="quick update of all projects"
 
@@ -347,7 +347,6 @@ quick_git_workflow(){
     fi
 }
 
-alias gg='quick_git_workflow'
 
 git_note(){
 

@@ -25,6 +25,33 @@ unset _HELPER_DIR _HELPER_SSOT
 # _vlog — print iff SSOT_VERBOSE=1  (to stderr to not pollute subshell capture)
 _vlog() { [[ "${SSOT_VERBOSE:-0}" == "1" ]] && echo "$@" >&2; }
 
+# -- shared primitives (checker.sh carries guarded copies so it runs standalone) --
+# Elements of array variable <name>, one per line. rc=1 when <name> is not an array.
+_ssot_array_items() {
+    local _n="${1:-}"
+    [[ -n "$_n" ]] || return 1
+    if [[ -n "${ZSH_VERSION:-}" ]]; then
+        [[ "${(tP)_n}" == *array* || "${(tP)_n}" == *association* ]] || return 1
+        printf '%s\n' "${(@P)_n}"
+    else
+        [[ "$(declare -p "$_n" 2>/dev/null)" =~ ^declare\ -[aA] ]] || return 1
+        local -n _ref="$_n"
+        printf '%s\n' "${_ref[@]}"
+    fi
+}
+
+# Files under <dir> that define shell function <name>, sorted.
+_ssot_func_files() {
+    local _fn="${1:-}" _dir="${2:-}"
+    [[ -n "$_fn" && -d "$_dir" ]] || return 1
+    \grep -rlE \
+        --exclude-dir=.git --exclude-dir=node_modules --exclude-dir=.cache --exclude-dir=backups \
+        --include='*.sh' --include='*.bash' --include='*.zsh' \
+        --include='.bash*' --include='.*.sh' --include='.*.zsh' \
+        "(^[[:space:]]*function[[:space:]]+${_fn}([[:space:](]|\$)|^[[:space:]]*${_fn}[[:space:]]*\(\))" \
+        "$_dir" 2>/dev/null | LC_ALL=C sort
+}
+
 # ==========================================
 # 1. นิยามฟังก์ชัน _check() (เวอร์ชัน Cross-Shell)
 # ==========================================
@@ -63,33 +90,19 @@ _check() {
         test "$type" "$_t" && "$cmd" "$_t" "$@"
     }
 
-    if [ -n "${ZSH_VERSION:-}" ]; then
-        if [[ "${(tP)tar_input}" == *array* || "${(tP)tar_input}" == *association* ]]; then
-            setopt LOCAL_OPTIONS
-            unsetopt KSH_ARRAYS 2>/dev/null
-            for item in "${(@P)tar_input}"; do
-                _check_exec "$item" "$@"
-            done
-            return 0
-        fi
-    else
-        if [[ "$(declare -p "$tar_input" 2>/dev/null)" =~ ^declare\ -[aA] ]]; then
-            local -n ref="$tar_input"
-            for item in "${ref[@]}"; do
-                _check_exec "$item" "$@"
-            done
-            return 0
-        fi
+    local _items=""
+    if _items="$(_ssot_array_items "$tar_input")"; then
+        while IFS= read -r item; do
+            [[ -n "$item" ]] && _check_exec "$item" "$@"
+        done <<< "$_items"
+        return 0
     fi
 
     _check_exec "$tar_input" "$@"
 }
 #-- helper for  functin, alias unbinding
 unbinding(){
-    local mode=""
-    local target=""
-
-    # parse flags
+    local mode="" target="" want_a=0 want_f=0 single=0 removed=0
     while [[ "${1:-}" == -* ]]; do
         case "$1" in
             -a|-f|-af) mode="${1#-}"; shift ;;
@@ -99,63 +112,37 @@ unbinding(){
     target="${1:-}"
     [ -z "$target" ] && return 0
 
+    case "$mode" in
+        a)  want_a=1 ;;
+        f)  want_f=1 ;;
+        af) want_a=1; want_f=1 ;;
+        *)  want_a=1; want_f=1; single=1 ;;   # default: remove the first match only
+    esac
+
     # ตรวจ binding type ตาม shell ที่กำลังรันจริง (แม่นยำกว่าดูจาก JOE_ENV)
-    local has_alias=0 has_func=0
+    local kind=""
     if [[ -n "${ZSH_VERSION:-}" ]]; then
-        local wt
-        wt=$(whence -w "$target" 2>/dev/null | cut -d" " -f2)
-        [ "$wt" = "alias" ]    && has_alias=1
-        [ "$wt" = "function" ] && has_func=1
+        kind=$(whence -w "$target" 2>/dev/null | cut -d" " -f2)
     else
-        local tt
-        tt=$(type -t "$target" 2>/dev/null)
-        [ "$tt" = "alias" ]    && has_alias=1
-        [ "$tt" = "function" ] && has_func=1
+        kind=$(type -t "$target" 2>/dev/null)
     fi
 
-    # ลบตาม mode
-    local removed=0
+    if (( want_a )) && [[ "$kind" == "alias" ]]; then
+        unalias "$target" 2>/dev/null && removed=1
+        if (( removed )); then c 45 b "done unalias"; cn 10 b "  $target"; fi
+    fi
+    if (( want_f )) && { (( ! single )) || (( ! removed )); } && [[ "$kind" == "function" ]]; then
+        unset -f "$target" 2>/dev/null && removed=1
+        if (( removed )); then c 45 b "done unfunction"; cn 10 b "  $target"; fi
+    fi
+    if (( removed )); then return 0; fi
+
     case "$mode" in
-        a)
-            if (( has_alias )); then
-                unalias "$target" 2>/dev/null && removed=1
-                c 45 b "done unalias"; cn 10 b "  $target"
-            else
-                cn 190 b "⚠ '$target' has no alias"; return 1
-            fi
-            ;;
-        f)
-            if (( has_func )); then
-                unset -f "$target" 2>/dev/null && removed=1
-                c 45 b "done unfunction"; cn 10 b "  $target"
-            else
-                cn 190 b "⚠ '$target' has no function"; return 1
-            fi
-            ;;
-        af)
-            if (( has_alias )); then
-                unalias "$target" 2>/dev/null && removed=1
-                c 45 b "done unalias"; cn 10 b "  $target"
-            fi
-            if (( has_func )); then
-                unset -f "$target" 2>/dev/null && removed=1
-                c 45 b "done unfunction"; cn 10 b "  $target"
-            fi
-            (( removed )) || { c 198 b "⚠ '$target' is not an alias/function"; return 1; }
-            ;;
-        *)
-            # default: ลบตัวที่เจอตัวแรก
-            if (( has_alias )); then
-                unalias "$target" 2>/dev/null && removed=1
-                c 45 b "done unalias"; cn 10 b "  $target"
-            elif (( has_func )); then
-                unset -f "$target" 2>/dev/null && removed=1
-                c 45 b "done unfunction"; cn 10 b "  $target"
-            else
-                c 198 b "⚠ '$target' is not an alias/function"; return 1
-            fi
-            ;;
+        a) cn 190 b "⚠ '$target' has no alias" ;;
+        f) cn 190 b "⚠ '$target' has no function" ;;
+        *) c 198 b "⚠ '$target' is not an alias/function" ;;
     esac
+    return 1
 }
 #-- helper for source in subforder
 guard() {
@@ -331,13 +318,15 @@ sws(){
 }
 # -- shell detection
 cshell() {
-    local active_shell="${_SHELL:-}"
-    if [[ -z "$active_shell" ]]; then
-        if [[ -n "${ZSH_VERSION:-}" ]]; then
-            active_shell="zsh"
-        else
-            active_shell="bash"
-        fi
+    # detection is canonical in checker.sh `_check_shell` (reads the RUNNING shell;
+    # $_SHELL reports the login shell and lied after `sws`)
+    local active_shell=""
+    if typeset -f _check_shell >/dev/null 2>&1; then
+        active_shell="$(_check_shell)"
+    else
+        active_shell="${ZSH_VERSION:+zsh}"
+        [[ -n "$active_shell" ]] || active_shell="${BASH_VERSION:+bash}"
+        active_shell="${active_shell:-${_SHELL:-bash}}"
     fi
 
     if [[ "$#" -eq 0 ]]; then
@@ -454,24 +443,12 @@ find_unsource_func() {
 
     _vlog "🔍 Searching for function '$func_name' in '$search_dir'..."
 
-    # เก็บ pattern ใน variable (หลีกเลี่ยงปัญหา quote ใน zsh)
-    # word-boundary: function name must end at space, '(' or EOL (prevents over-matching short names like 'm')
-    local _pat="(^[[:space:]]*(function[[:space:]]+${func_name}([[:space:](]|$)|${func_name}[[:space:]]*\\(\\)))"
-
-    # portable: ใช้ command substitution + here-string (bash+zsh compatible)
-    local _results
-    _results=$(\grep -RlE \
-        --exclude-dir=.git --exclude-dir=node_modules --exclude-dir=.cache --exclude-dir=backups \
-        --include='*.sh' --include='*.zsh' --include='*.bash' \
-        "$_pat" "$search_dir" 2>/dev/null | sort)
-
-    local -a matches
-    matches=()
-    if [[ -n "$_results" ]]; then
-        while IFS= read -r _hit; do
-            [[ -n "$_hit" ]] && matches+=("$_hit")
-        done <<< "$_results"
-    fi
+    # shared scanner (word-boundary match; skips .git/node_modules/.cache/backups)
+    local -a matches=()
+    local _hit
+    while IFS= read -r _hit; do
+        [[ -n "$_hit" ]] && matches+=("$_hit")
+    done < <(_ssot_func_files "$func_name" "$search_dir")
 
     case "${#matches[@]}" in
         0)
@@ -493,6 +470,8 @@ find_unsource_func() {
                         --preview-window=down:5)
                 [[ -n "$selected" ]] && echo "$selected" || return 1
             else
+                # select needs a tty — a script must fail instead of hanging
+                [[ -t 0 ]] || return 1
                 local choice
                 select choice in "${matches[@]}" "Cancel"; do
                     [[ "$choice" == "Cancel" || -z "$choice" ]] && return 1
@@ -546,35 +525,22 @@ _check_func() {
     local context=""
     local item
 
-    # detect context directory if passed as last argument
-    if [[ $# -ge 2 && -d "${!#}" ]]; then
-        local _last="${!#}"
-        local _is_arr=0
-        if [[ -n "${ZSH_VERSION:-}" ]]; then
-            [[ "${(tP)_last}" == *array* || "${(tP)_last}" == *association* ]] && _is_arr=1
-        else
-            [[ "$(declare -p "$_last" 2>/dev/null)" =~ ^declare\ -[aA] ]] && _is_arr=1
-        fi
-        if [[ $_is_arr -eq 0 ]] && ! _is_func_loaded "$_last"; then
+    # detect context directory if passed as last argument (zsh-safe: no ${!#})
+    if [[ $# -ge 2 && -d "${@: -1}" ]]; then
+        local _last="${@: -1}"
+        if ! _ssot_array_items "$_last" >/dev/null && ! _is_func_loaded "$_last"; then
             context="$_last"
-            set -- "${@:1:$#-1}"
+            set -- "${@:1:$(( $# - 1 ))}"
         fi
     fi
     context="${context:-${SSOT:-${repository:-$HOME/ssot}}}"
 
+    local _items
     for item in "$@"; do
         [[ -z "$item" ]] && continue
-        if [[ -n "${ZSH_VERSION:-}" ]]; then
-            if [[ "${(tP)item}" == *array* || "${(tP)item}" == *association* ]]; then
-                _funcs+=("${(@P)item}")
-                continue
-            fi
-        else
-            if [[ "$(declare -p "$item" 2>/dev/null)" =~ ^declare\ -[aA] ]]; then
-                local -n _arr_ref="$item"
-                _funcs+=("${_arr_ref[@]}")
-                continue
-            fi
+        if _items="$(_ssot_array_items "$item")"; then
+            _funcs+=($_items)
+            continue
         fi
         _funcs+=("$item")
     done

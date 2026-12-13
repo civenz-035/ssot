@@ -64,6 +64,35 @@ _check_shell() {
 }
 fi
 
+# -- fallbacks for shared primitives owned by helper.sh (checker.sh must run standalone) --
+if ! typeset -f _ssot_array_items >/dev/null 2>&1; then
+_ssot_array_items() {
+    local _n="${1:-}"
+    [[ -n "$_n" ]] || return 1
+    if [[ -n "${ZSH_VERSION:-}" ]]; then
+        [[ "${(tP)_n}" == *array* || "${(tP)_n}" == *association* ]] || return 1
+        printf '%s\n' "${(@P)_n}"
+    else
+        [[ "$(declare -p "$_n" 2>/dev/null)" =~ ^declare\ -[aA] ]] || return 1
+        local -n _ref="$_n"
+        printf '%s\n' "${_ref[@]}"
+    fi
+}
+fi
+
+if ! typeset -f _ssot_func_files >/dev/null 2>&1; then
+_ssot_func_files() {
+    local _fn="${1:-}" _dir="${2:-}"
+    [[ -n "$_fn" && -d "$_dir" ]] || return 1
+    \grep -rlE \
+        --exclude-dir=.git --exclude-dir=node_modules --exclude-dir=.cache --exclude-dir=backups \
+        --include='*.sh' --include='*.bash' --include='*.zsh' \
+        --include='.bash*' --include='.*.sh' --include='.*.zsh' \
+        "(^[[:space:]]*function[[:space:]]+${_fn}([[:space:](]|\$)|^[[:space:]]*${_fn}[[:space:]]*\(\))" \
+        "$_dir" 2>/dev/null | LC_ALL=C sort
+}
+fi
+
 # -- lazy pkg guard (pkg_manager lives in modules/system/pkg_manager.sh) --
 _check_pkg() {
     if ! typeset -f pkg_manager >/dev/null 2>&1; then
@@ -98,26 +127,10 @@ _check_one_func() {
     _vlog "🔍 [_check_ -f] Searching for '$func' in '$context'..."
     if [[ -n "$context" && -d "$context" ]]; then
         local -a _matches=()
-        local _f _line _raw_files
-        # zsh-safe: use find(1) instead of shopt globstar + "**/*.sh".
-        # 'shopt' is bash-only, and quoted "**" globs abort the whole
-        # function with "no matches found" under zsh.
-        # -name '.bash*' / '.*.sh' are required: shared/.bash_helper holds
-        # cshell/_check/_vlog and has no .sh extension.
-        _raw_files=$(find "$context" -type f \( -name '*.sh' -o -name '*.bash' -o -name '*.zsh' \
-            -o -name '.bash*' -o -name '.*.sh' -o -name '.*.zsh' \) \
-            ! -path '*/.git/*' ! -path '*/node_modules/*' ! -path '*/.cache/*' 2>/dev/null | LC_ALL=C sort)
-        if [[ -n "$_raw_files" ]]; then
-            while IFS= read -r _f; do
-                [[ -n "$_f" && -f "$_f" ]] || continue
-                while IFS= read -r _line; do
-                    if [[ "$_line" == *"function $func"* \
-                      || "$_line" == "$func()"* || "$_line" == *"$func ()"* ]]; then
-                        _matches+=("$_f"); break
-                    fi
-                done < "$_f"
-            done <<< "$_raw_files"
-        fi
+        local _hit
+        while IFS= read -r _hit; do
+            [[ -n "$_hit" ]] && _matches+=("$_hit")
+        done < <(_ssot_func_files "$func" "$context")
         if [[ ${#_matches[@]} -eq 1 ]]; then
             # shellcheck disable=SC1090
             source "${_matches[1]:-${_matches[0]}}" 2>/dev/null && _is_func_loaded "$func" && {
@@ -159,38 +172,22 @@ _check_func_safe() {
     # inside the slice) — must wrap in $(( )).
     if [[ -z "$context" && $# -ge 2 ]]; then
         local _last="${@: -1}"
-        local _is_arr=0
-        if [[ -n "${ZSH_VERSION:-}" ]]; then
-            [[ "${(tP)_last}" == *array* || "${(tP)_last}" == *association* ]] && _is_arr=1
-        else
-            [[ "$(declare -p "$_last" 2>/dev/null)" =~ ^declare\ -[aA] ]] && _is_arr=1
-        fi
-        if [[ -d "$_last" && $_is_arr -eq 0 ]] && ! _is_func_loaded "$_last"; then
+        if [[ -d "$_last" ]] && ! _ssot_array_items "$_last" >/dev/null \
+           && ! _is_func_loaded "$_last"; then
             context="$_last"
             set -- "${@:1:$(( $# - 1 ))}"
         fi
     fi
     context="${context:-${SSOT:-${repository:-$HOME/ssot}}}"
 
-    # 3. Collect target functions (support array variable name by reference or multiple positional args)
-    # zsh-safe: 'local -n' (nameref) is bash 4.3+ only AND zsh 5.9 leaks the
-    # value to stdout when declared inside a loop. Declared up front + eval.
+    # 3. Collect target functions (array variable by reference, or positional args)
     local -a _target_funcs=()
-    local -a _arr_ref=()
-    local item
+    local item _items
     for item in "$@"; do
         [[ -z "$item" ]] && continue
-        if [[ -n "${ZSH_VERSION:-}" ]]; then
-            if [[ "${(tP)item}" == *array* || "${(tP)item}" == *association* ]]; then
-                _target_funcs+=("${(@P)item}")
-                continue
-            fi
-        else
-            if [[ "$(declare -p "$item" 2>/dev/null)" =~ ^declare\ -[aA] ]]; then
-                eval "_arr_ref=(\"\${$item[@]}\")"
-                _target_funcs+=("${_arr_ref[@]}")
-                continue
-            fi
+        if _items="$(_ssot_array_items "$item")"; then
+            _target_funcs+=($_items)
+            continue
         fi
         _target_funcs+=("$item")
     done
@@ -236,6 +233,17 @@ _is_comment_line() {
 #   _check_ -c [dir|file]
 #   _check_ --compat [dir|file]
 # ============================================================
+# _c_report — print one compat finding (bumps the caller's <issues> local, dynamic scope)
+_c_report() {
+    local _tag="$1" _file="$2" _entry="$3" _risk="$4" _fix="$5"
+    echo "⚠️  [$_tag] $_file:${_entry%%:*}"
+    echo "   Line: ${_entry#*:}"
+    echo "   Risk: $_risk"
+    echo "   Fix : $_fix"
+    echo ""
+    issues=$(( issues + 1 ))
+}
+
 _check_compat() {
     local target="${1:-${SSOT:-${repository:-$HOME/ssot}}}"
     if [[ ! -e "$target" ]]; then
@@ -288,90 +296,53 @@ HOOKEOF
     fi
 
     local issues=0
-    local f _c_matches line_num line_text _entry
+    local f _c_matches _entry
 
     for f in "${_files[@]}"; do
         [[ -f "$f" ]] || continue
 
         # 1. Array 0-index: ${var[0]} (excluding BASH_SOURCE, FUNCNAME, test_arr)
-        # Negative lookbehind-equivalent: skip ':-${var[0]}' — that is the
-        # SAFE 1-index-first form this checker itself recommends.
-        _c_matches=$(command grep -nE '\$\{([a-zA-Z_][a-zA-Z0-9_]*)\[0\]\}' "$f" 2>/dev/null \
+        #    ':-${var[0]}' is the SAFE 1-index-first form this checker recommends — skip it.
+        #    *'\'*'${'* is backslash-escaped literal text (this file's own "Fix :" line).
+        while IFS= read -r _entry; do
+            [[ -n "$_entry" ]] || continue
+            case "${_entry#*:}" in
+                *BASH_SOURCE*|*FUNCNAME*|*test_arr*) continue ;;
+                *'\'*'${'*) continue ;;
+            esac
+            _c_report 0-INDEX "$f" "$_entry" \
+                "Evaluates to EMPTY STRING in Zsh (1-based index)" \
+                "Use '\${var[1]:-\${var[0]}}' or 'set -- \"\${var[@]}\"'"
+        done < <(command grep -nE '\$\{([a-zA-Z_][a-zA-Z0-9_]*)\[0\]\}' "$f" 2>/dev/null \
             | command grep -vE ':-\$\{[a-zA-Z_][a-zA-Z0-9_]*\[0\]\}')
-        if [[ -n "$_c_matches" ]]; then
-            while IFS= read -r _entry; do
-                [[ -z "$_entry" ]] && continue
-                line_num="${_entry%%:*}"
-                line_text="${_entry#*:}"
-                # Exclusions:
-                #  *BASH_SOURCE*|*FUNCNAME*|*test_arr* — legitimately 0-indexed
-                #  *'\\${'* — backslash-escaped, so it is literal text inside a
-                #    string (e.g. this checker's own "Fix :" help line), never
-                #    an actual array expansion at runtime.
-                case "$line_text" in *BASH_SOURCE*|*FUNCNAME*|*test_arr*) continue ;; esac
-                # NOTE: pattern is *'\'*'${'* (backslash, then ${) — the
-                # single-quoted '\\${' is TWO backslashes and never matches.
-                case "$line_text" in *'\'*'${'*) continue ;; esac
-                echo "⚠️  [0-INDEX] $f:$line_num"
-                echo "   Line: $line_text"
-                echo "   Risk: Evaluates to EMPTY STRING in Zsh (1-based index)"
-                echo "   Fix : Use '\${var[1]:-\${var[0]}}' or 'set -- \"\${var[@]}\"'"
-                echo ""
-                issues=$(( issues + 1 ))
-            done <<< "$_c_matches"
-        fi
 
         # 2. read -ra (Bash-only flag)
-        _c_matches=$(command grep -nE '\bread[[:space:]]+-[a-zA-Z]*a[[:space:]]' "$f" 2>/dev/null)
-        if [[ -n "$_c_matches" ]]; then
-            while IFS= read -r _entry; do
-                [[ -z "$_entry" ]] && continue
-                line_num="${_entry%%:*}"
-                line_text="${_entry#*:}"
-                _is_comment_line "$line_text" && continue
-                echo "⚠️  [READ-RA] $f:$line_num"
-                echo "   Line: $line_text"
-                echo "   Risk: Causes 'bad option: -a' error in Zsh"
-                echo "   Fix : Use 'while IFS= read -r' or '_split_pipe'"
-                echo ""
-                issues=$(( issues + 1 ))
-            done <<< "$_c_matches"
-        fi
+        while IFS= read -r _entry; do
+            [[ -n "$_entry" ]] || continue
+            _is_comment_line "${_entry#*:}" && continue
+            _c_report READ-RA "$f" "$_entry" \
+                "Causes 'bad option: -a' error in Zsh" \
+                "Use 'while IFS= read -r' or '_split_pipe'"
+        done < <(command grep -nE '\bread[[:space:]]+-[a-zA-Z]*a[[:space:]]' "$f" 2>/dev/null)
 
         # 3. mapfile / readarray (Bash 4+ only)
-        _c_matches=$(command grep -nE '^[[:space:]]*(mapfile|readarray)[[:space:]]' "$f" 2>/dev/null)
-        if [[ -n "$_c_matches" ]]; then
-            while IFS= read -r _entry; do
-                [[ -z "$_entry" ]] && continue
-                line_num="${_entry%%:*}"
-                line_text="${_entry#*:}"
-                _is_comment_line "$line_text" && continue
-                case "$line_text" in *'mapfile()'*) continue ;; esac
-                echo "⚠️  [MAPFILE] $f:$line_num"
-                echo "   Line: $line_text"
-                echo "   Risk: 'mapfile/readarray' is Bash 4+ only (undefined or returns 1-based array in Zsh)"
-                echo "   Fix : Use 'while IFS= read -r _l; do arr+=(\"\$_l\"); done < ...'"
-                echo ""
-                issues=$(( issues + 1 ))
-            done <<< "$_c_matches"
-        fi
+        while IFS= read -r _entry; do
+            [[ -n "$_entry" ]] || continue
+            _is_comment_line "${_entry#*:}" && continue
+            case "${_entry#*:}" in *'mapfile()'*) continue ;; esac
+            _c_report MAPFILE "$f" "$_entry" \
+                "'mapfile/readarray' is Bash 4+ only (undefined or returns 1-based array in Zsh)" \
+                "Use 'while IFS= read -r _l; do arr+=(\"\$_l\"); done < ...'"
+        done < <(command grep -nE '^[[:space:]]*(mapfile|readarray)[[:space:]]' "$f" 2>/dev/null)
 
         # 4. declare -n (Nameref, Bash 4.3+ only)
-        _c_matches=$(command grep -nE '^[[:space:]]*declare[[:space:]]+-[a-zA-Z]*n[[:space:]]' "$f" 2>/dev/null)
-        if [[ -n "$_c_matches" ]]; then
-            while IFS= read -r _entry; do
-                [[ -z "$_entry" ]] && continue
-                line_num="${_entry%%:*}"
-                line_text="${_entry#*:}"
-                _is_comment_line "$line_text" && continue
-                echo "⚠️  [NAMEREF] $f:$line_num"
-                echo "   Line: $line_text"
-                echo "   Risk: 'declare -n' (nameref) is unsupported in Zsh"
-                echo "   Fix : Use 'typeset -g', eval, or pass positional arguments"
-                echo ""
-                issues=$(( issues + 1 ))
-            done <<< "$_c_matches"
-        fi
+        while IFS= read -r _entry; do
+            [[ -n "$_entry" ]] || continue
+            _is_comment_line "${_entry#*:}" && continue
+            _c_report NAMEREF "$f" "$_entry" \
+                "'declare -n' (nameref) is unsupported in Zsh" \
+                "Use 'typeset -g', eval, or pass positional arguments"
+        done < <(command grep -nE '^[[:space:]]*declare[[:space:]]+-[a-zA-Z]*n[[:space:]]' "$f" 2>/dev/null)
     done
 
     echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
