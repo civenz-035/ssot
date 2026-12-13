@@ -736,7 +736,6 @@ cmd_change_target() {
         "$_SSOT_ROOT/core/00-env.sh"
         "$_SSOT_ROOT/core/01-colors.sh"
         "$_SSOT_ROOT/core/aliases.sh"
-        "$_SSOT_ROOT/core/profiles.sh"
         "$_SSOT_ROOT/profiles/termux/.env"
         "$_SSOT_ROOT/profiles/wsl/.env"
         "$_SSOT_ROOT/profiles/mumu/.env"

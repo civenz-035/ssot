@@ -48,7 +48,6 @@ ssot/
 │   ├── 00-env.sh              # ตัวแปร Path และค่าตั้งต้นข้ามเครื่อง
 │   ├── aliases.sh             # คำสั่งย่อมาตรฐานทั้งหมด
 │   ├── loader.sh              # ระบบ Lazy-load
-│   ├── profiles.sh            # สลับ AI Profile (pf mom / pf joe)
 │   ├── node-mesh.sh           # เชื่อมข้อมูลโหนดเข้าตัวแปรระบบ
 │   ├── ssh-config.sh          # ตั้งค่าเชื่อม SSH / PowerShell
 │   ├── ssh_toolkit.sh         # เครื่องมือจัดการ SSH

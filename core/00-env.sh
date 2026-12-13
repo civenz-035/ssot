@@ -36,6 +36,9 @@ if [[ "${_SSOT_ENV_SOURCED:-0}" != "1" ]]; then
     elif [[ -f "${SSOT:-$HOME/ssot}/.env.secret" ]]; then
         source "${SSOT:-$HOME/ssot}/.env.secret"
     fi
+
+    # Mark as loaded so a later source (e.g. ~/.local/bin/env) never reloads secrets
+    _SSOT_ENV_SOURCED=1
 fi
 
 # ============================================================
@@ -357,10 +360,14 @@ export OC_KEY_ZEN="${OC_KEY_ZEN:-}"
 export OC_BASE_URL="https://opencode.ai/zen/go/v1"
 
 # Aliases กลาง — backward compat (alias เก่าที่หลายไฟล์เรียกใช้)
-# Default follows $profile (mom). Override with:  pf joe  |  pf mom
-# ai_profile() ใน joe.sh จะ overwrite ตอนสลับ profile
-export OPENCODE_GO_API_KEY="$OC_KEY_MOM"
-export OPENCODE_API_KEY="$OC_KEY_MOM"
+# Profile เลือกคีย์: mom (default) | joe — ตั้ง AI_PROFILE=joe ใน ~/.env เพื่อสลับ
+if [[ "${AI_PROFILE:-mom}" == "joe" ]]; then
+    export OPENCODE_GO_API_KEY="$OC_KEY_JOE"
+    export OPENCODE_API_KEY="$OC_KEY_JOE"
+else
+    export OPENCODE_GO_API_KEY="$OC_KEY_MOM"
+    export OPENCODE_API_KEY="$OC_KEY_MOM"
+fi
 export OPENCODE_ZEN_API_KEY="$OC_KEY_ZEN"
 export OPENCODE_GO_BASE_URL="$OC_BASE_URL"
 

@@ -45,7 +45,8 @@ if [[ -z "${SSOT_MODE:-}" ]]; then
     case "${JOE_ENV:-}" in
         GIT-BASH|MSYS2|MINGW*)
             export SSOT_MODE="${SSOT_MODE:-standard}"
-            export SSOT_LAZY_MODULES="${SSOT_LAZY_MODULES:-0}"
+            # Lazy modules ON for Windows shells — process spawn on MSYS is expensive
+            export SSOT_LAZY_MODULES="${SSOT_LAZY_MODULES:-1}"
             export SSOT_NO_BLESH="${SSOT_NO_BLESH:-1}"
             export SSOT_BASH_COMPLETION="${SSOT_BASH_COMPLETION:-1}"
             ;;
@@ -141,11 +142,11 @@ ssot_load_category() {
     [[ "${!_loaded_flag:-}" == "1" ]] && return 0
     
     if [[ -d "$SSOT/modules/$_cat" ]]; then
-        while IFS= read -r _mod_sh; do
+        for _mod_sh in "$SSOT/modules/$_cat"/*.sh; do
             [[ -f "$_mod_sh" ]] || continue
             [[ "${_mod_sh##*/}" == "00-fm-loader.sh" || "${_mod_sh##*/}" == "bash-manager.sh" ]] && continue
             source "$_mod_sh" 2>/dev/null
-        done < <(find "$SSOT/modules/$_cat" -maxdepth 1 -type f -name "*.sh" ! -name ".*" | LC_ALL=C sort)
+        done
         
         # Mark as loaded
         eval "$_loaded_flag=1"
@@ -165,7 +166,15 @@ ssot_load() {
     fi
 
     local SHOW_LOAD="${1:-}"
-    local EAGER_LOAD="${2:-true}"  # Eager-load all modules by default (bash-manager.sh stays lazy)
+    local EAGER_LOAD="${2:-}"
+    if [[ -z "$EAGER_LOAD" ]]; then
+        # SSOT_LAZY_MODULES=1 (Windows shells) → stubs only; otherwise eager
+        if [[ "${SSOT_LAZY_MODULES:-0}" == "1" ]]; then
+            EAGER_LOAD=false
+        else
+            EAGER_LOAD=true
+        fi
+    fi
     
     # Core files always loaded eagerly (essential - ~3,000 lines)
     local -a eager_files=(
@@ -175,7 +184,6 @@ ssot_load() {
         "$SSOT/core/ssh_toolkit.sh"
         "$SSOT/core/3worlds.sh"
         "$SSOT/core/aliases.sh"
-        "$SSOT/core/profiles.sh"
         "$SSOT/core/loader.sh"
         "$SSOT/plugins/joe_theme/plugin.sh"
     )
@@ -227,18 +235,16 @@ ssot_load() {
         done
         if [[ -d "$SSOT/modules" ]]; then
             local _extra_sh=""
-            while IFS= read -r _extra_sh; do
+            for _extra_sh in "$SSOT"/modules/*/*.sh; do
                 [[ -f "$_extra_sh" ]] || continue
                 case "${_extra_sh##*/}" in
                     install.sh|install-*.sh|setup-*.sh|bedrock-cli.sh) continue ;;
                 esac
+                case "$_extra_sh" in
+                    "$SSOT/modules/system/"*|"$SSOT/modules/dev/"*|"$SSOT/modules/file-manager/"*|"$SSOT/modules/personal/"*) continue ;;
+                esac
                 source "$_extra_sh" 2>/dev/null
-            done < <(find "$SSOT/modules" -mindepth 2 -type f -name "*.sh" \
-                ! -path "$SSOT/modules/system/*" \
-                ! -path "$SSOT/modules/dev/*" \
-                ! -path "$SSOT/modules/file-manager/*" \
-                ! -path "$SSOT/modules/personal/*" \
-                ! -name ".*" | LC_ALL=C sort)
+            done
         fi
     fi
 
@@ -347,11 +353,10 @@ alias epp='refresh_shell -e'
 ssot_load "${LOAD_LIST:-}"
 {
     unalias g 2>/dev/null || true
-    pf "${AI_PROFILE:-mom}"
     case "$JOE_ENV" in
         TERMUX|MUMU|OPPO) rc_delete ;;
     esac
-    unset LOAD_LIST AI_PROFILE
+    unset LOAD_LIST
     auto_start_ssh
     crlf
 } >/dev/null 2>&1

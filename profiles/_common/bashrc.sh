@@ -51,7 +51,7 @@ export TERM="${TERM:-xterm-256color}"
 # Eager load if SSOT_NO_BLESH != 1, otherwise manual `blesh` command
 if [[ $- == *i* && -f "$HOME/.local/share/blesh/ble.sh" && -z "${BLE_VERSION-}" ]]; then
     ble() {
-        unset -f blesh 2>/dev/null
+        unset -f ble blesh 2>/dev/null
         source "$HOME/.local/share/blesh/ble.sh" --attach=none
         case "${JOE_ENV:-}" in
             TERMUX|MUMU|OPPO|ACODEX)
@@ -135,8 +135,40 @@ fi
 # ── 9. Optional User & Companion Integrations (all safely guarded) ──
 [[ -f "$HOME/.bash_aliases" ]] && source "$HOME/.bash_aliases"
 [[ -f "$HOME/.openclaw-2/completions/openclaw.bash" ]] && source "$HOME/.openclaw-2/completions/openclaw.bash"
-[[ -f "$HOME/.maths-helper/maths.sh" ]] && source "$HOME/.maths-helper/maths.sh"
-[[ -f "${DICE_SIM_DIR:-$HOME/simulator}/lib/alias.sh" ]] && source "${DICE_SIM_DIR:-$HOME/simulator}/lib/alias.sh"
+# ── 9b. Lazy third-party helpers (loaded on first use — ~1,100 lines saved) ──
+_ssot_lazy_maths() {
+    unset -f mth math calc bc_ slv solve 2>/dev/null
+    if [[ -f "$HOME/.maths-helper/maths.sh" ]]; then
+        source "$HOME/.maths-helper/maths.sh"
+    else
+        echo "maths-helper not installed: \$HOME/.maths-helper/maths.sh" >&2
+        return 127
+    fi
+}
+mth()  { _ssot_lazy_maths; typeset -f mth  >/dev/null && mth  "$@"; }
+math() { _ssot_lazy_maths; typeset -f math >/dev/null && math "$@"; }
+calc() { _ssot_lazy_maths; typeset -f calc >/dev/null && calc "$@"; }
+bc_()  { _ssot_lazy_maths; typeset -f bc_  >/dev/null && bc_  "$@"; }
+slv()  { _ssot_lazy_maths; typeset -f slv  >/dev/null && slv  "$@"; }
+solve() { _ssot_lazy_maths; typeset -f solve >/dev/null && solve "$@"; }
+
+_ssot_lazy_sim() {
+    local _sim="${DICE_SIM_DIR:-$HOME/simulator}"
+    unset -f d-start dmenu gbb db run_deploy 2>/dev/null
+    if [[ -f "$_sim/lib/alias.sh" ]]; then
+        source "$_sim/lib/alias.sh"
+    else
+        echo "simulator not installed: $_sim/lib/alias.sh" >&2
+        return 127
+    fi
+}
+d-start()    { _ssot_lazy_sim; typeset -f d-start    >/dev/null && d-start "$@"; }
+dmenu()      { _ssot_lazy_sim; typeset -f dmenu      >/dev/null && dmenu "$@"; }
+gbb()        { _ssot_lazy_sim; typeset -f gbb        >/dev/null && gbb "$@"; }
+db()         { _ssot_lazy_sim; typeset -f db         >/dev/null && db "$@"; }
+run_deploy() { _ssot_lazy_sim; bash "${DICE_SIM_DIR:-$HOME/simulator}/dice-dashboard/deploy.sh" "$@"; }
+alias dst='d-start'
+alias dmn='dmenu'
 
 # Extra PATH additions (deduplicated)
 for _extra_bin in \
@@ -169,5 +201,4 @@ if [[ $- == *i* && "${SSOT_SHOW_BANNER:-0}" == "1" && -z "${SSOT_QUIET_LOGIN:-}"
         source "$SSOT/core/banner.sh" 2>/dev/null && ssot_welcome 2>/dev/null || true
     fi
 fi
-ble 2>/dev/null
 unset _SSOT_RC_LOADING _JOE_LOADED_IN_RC
