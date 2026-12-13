@@ -8,7 +8,9 @@
 
 # ── 0. Guard against double-sourcing during RC init ──
 if [[ "${_SSOT_RC_LOADING:-0}" == "1" ]]; then
-    [[ "${_JOE_LOADED_IN_RC:-0}" == "1" ]] && return 0 2>/dev/null || exit 0
+    if [[ "${_JOE_LOADED_IN_RC:-0}" == "1" ]]; then
+        return 0 2>/dev/null || exit 0
+    fi
     _JOE_LOADED_IN_RC=1
 fi
 
@@ -127,7 +129,12 @@ ssot_load() {
         fm() {
             unset -f fm 2>/dev/null
             source "$SSOT/modules/file-manager/bash-manager.sh" 2>/dev/null
-            typeset -f bash_manager >/dev/null 2>&1 && bash_manager "$@" || { echo "Error: bash_manager not loaded" >&2; return 1; }
+            if typeset -f bash_manager >/dev/null 2>&1; then
+                bash_manager "$@"
+            else
+                echo "Error: bash_manager not loaded" >&2
+                return 1
+            fi
         }
     else
         local _cat="" _extra_sh=""
@@ -183,7 +190,11 @@ refresh_shell() {
 
     case "$mode" in
         quick)
-            [[ -f "$rc_file" ]] && source "$rc_file" || source "$SSOT/joe.sh"
+            if [[ -f "$rc_file" ]]; then
+                source "$rc_file"
+            else
+                source "$SSOT/joe.sh"
+            fi
             ;;
         exec)
             clear
@@ -192,7 +203,11 @@ refresh_shell() {
         full)
             clear
             unset _COMMON_BANNER_SHOWN
-            [[ -f "$rc_file" ]] && source "$rc_file" || source "$SSOT/joe.sh"
+            if [[ -f "$rc_file" ]]; then
+                source "$rc_file"
+            else
+                source "$SSOT/joe.sh"
+            fi
             ;;
     esac
 }
