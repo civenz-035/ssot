@@ -7,7 +7,8 @@
 reinstall() {
     local repo="${1:-ssot}"
     local device="${2:-}"
-    local ssot_dir="$HOME/ssot"
+    local ssot_dir="${SSOT:-${PROJECTS_DIR:-$HOME/projects}/ssot}"
+    [[ ! -d "$ssot_dir" && -d "$HOME/ssot" ]] && ssot_dir="$HOME/ssot"
     local bk_dir="$HOME/.ssot-backups/installationbk"
     local timestamp
     timestamp="$(date +%Y%m%d_%H%M%S)"

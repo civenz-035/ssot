@@ -351,7 +351,13 @@ if [[ -z "${SSOT:-}" ]]; then
         SSOT="$_derived"
         ok "SSOT derived from script path: $SSOT"
     else
-        SSOT="$HOME/ssot"
+        if [[ -d "$HOME/projects/ssot" ]]; then
+            SSOT="$HOME/projects/ssot"
+        elif [[ -d "$HOME/ssot" ]]; then
+            SSOT="$HOME/ssot"
+        else
+            SSOT="${PROJECTS_DIR:-$HOME/projects}/ssot"
+        fi
         ok "SSOT defaulting to: $SSOT"
     fi
 fi
@@ -786,7 +792,11 @@ esac
 
 # SSOT auto-detection (single repo)
 if [[ -z "${SSOT:-}" ]]; then
-    [[ -d "$HOME/ssot" ]] && export SSOT="$HOME/ssot"
+    if [[ -d "${PROJECTS_DIR:-$HOME/projects}/ssot" ]]; then
+        export SSOT="${PROJECTS_DIR:-$HOME/projects}/ssot"
+    elif [[ -d "$HOME/ssot" ]]; then
+        export SSOT="$HOME/ssot"
+    fi
 fi
 
 # Source joe.sh if SSOT is set

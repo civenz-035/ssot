@@ -412,11 +412,13 @@ find_ali() {
             fi
         done
 
-        # 4.2 ค้นหาทั้งโฟลเดอร์ $HOME/ssot (ถ้าโฟลเดอร์นี้มีอยู่จริง)
-        if [ -d "$HOME/ssot" ]; then
+        # 4.2 ค้นหาทั้งโฟลเดอร์ SSOT (ถ้าโฟลเดอร์นี้มีอยู่จริง)
+        local ssot_search_dir="${SSOT:-${PROJECTS_DIR:-$HOME/projects}/ssot}"
+        [[ ! -d "$ssot_search_dir" && -d "$HOME/ssot" ]] && ssot_search_dir="$HOME/ssot"
+        if [ -d "$ssot_search_dir" ]; then
             local folder_result
             # -r = ค้นหาในโฟลเดอร์ย่อยด้วย, -n = แสดงเลขบรรทัด, -H = แสดงชื่อไฟล์
-            folder_result=$(grep -rHnE "^\s*alias\s+${target}=" "$HOME/ssot" 2>/dev/null)
+            folder_result=$(grep -rHnE "^\s*alias\s+${target}=" "$ssot_search_dir" 2>/dev/null)
             if [ -n "$folder_result" ]; then
                 echo "📁 พบในโฟลเดอร์ ssot:\n$folder_result"
                 match_found=1

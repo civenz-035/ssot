@@ -138,10 +138,14 @@ fi
 # ── 9b. Lazy third-party helpers (loaded on first use — ~1,100 lines saved) ──
 _ssot_lazy_maths() {
     unset -f mth math calc bc_ slv solve 2>/dev/null
-    if [[ -f "$HOME/.maths-helper/maths.sh" ]]; then
-        source "$HOME/.maths-helper/maths.sh"
+    local _maths_sh=""
+    for _cand in "${MATHS_HELPER_DIR:-}/maths.sh" "${PROJECTS_DIR:-$HOME/projects}/maths-helper/maths.sh" "$HOME/.maths-helper/maths.sh"; do
+        [[ -f "$_cand" ]] && { _maths_sh="$_cand"; break; }
+    done
+    if [[ -n "$_maths_sh" ]]; then
+        source "$_maths_sh"
     else
-        echo "maths-helper not installed: \$HOME/.maths-helper/maths.sh" >&2
+        echo "maths-helper not installed: maths.sh not found" >&2
         return 127
     fi
 }

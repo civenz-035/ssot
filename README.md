@@ -11,10 +11,10 @@
 ใช้แค่ **2 คำสั่ง** บนเครื่องใหม่ ระบบจะลงแพ็กเกจจำเป็น, ผูก `.bashrc`/`.zshrc`, ปลดล็อกความลับจาก Vault, ลงทะเบียนโหนด และสร้างคำสั่งลัดให้ครบอัตโนมัติ:
 
 ```bash
-PROJECT​S_DIR="$HOME/projects"
-mkdir -p $PROJECTS_DIR​
-git clone https://github.com/civenz-035/ssot.git $PROJECTS_DIR/ssot
-bash $PROJECTS_DIR/ssot/install.sh <ชื่อเครื่อง>
+PROJECTS_DIR="$HOME/projects"
+mkdir -p "$PROJECTS_DIR"
+git clone https://github.com/civenz-035/ssot.git "$PROJECTS_DIR/ssot"
+bash "$PROJECTS_DIR/ssot/install.sh" <ชื่อเครื่อง>
 ```
 
 **ตัวอย่าง `<ชื่อเครื่อง>` ที่ระบุได้:**
