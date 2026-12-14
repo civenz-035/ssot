@@ -12,8 +12,9 @@
 
 ```bash
 PROJECTS_DIR="$HOME/projects"
+SSOT="$PROJECTS_DIR/ssot"
 mkdir -p "$PROJECTS_DIR"
-git clone https://github.com/civenz-035/ssot.git "$PROJECTS_DIR/ssot"
+git clone https://github.com/civenz-035/ssot.git "$SSOT"
 bash "$PROJECTS_DIR/ssot/install.sh" <ชื่อเครื่อง>
 ```
 
