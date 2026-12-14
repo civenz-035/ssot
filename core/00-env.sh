@@ -234,7 +234,6 @@ export _USER="${USER:-${USERNAME:-$(whoami 2>/dev/null)}}"
 
 # ── Global constants migrated from joe.sh ──
 export SCRIPTS_PATH="${SSOT:-$HOME/projects/ssot}"
-export COLOR_PATH="${SSOT:-$HOME/projects/ssot}"
 export htm="/data/data/com.termux/files/home"   # Termux home (cross-env ref)
 export OP_DIR="${HOME}"
 export msync="${MAIN_SYNC_DIR}"

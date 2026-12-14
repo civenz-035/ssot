@@ -24,3 +24,13 @@ done
 
 
 #declare -p BEDROCK_PROXY_HOST | cut -d' ' -f3
+
+#ดูคำที่ต้องการ
+search_(){
+
+    local dir=${1:-.}
+    shift 1
+    grep -rl --exclude-dir=.git --exclude-dir=.venv "$*" "$dir"
+
+    
+}
