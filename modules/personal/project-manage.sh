@@ -2,10 +2,10 @@
 # ------------------------------------------------------------
 # File: project-manage.sh
 # ------------------------------------------------------------
-my-projects(){
+my-(){
     local dir="$PROJECTS_DIR"
-    pj=$(ls $dir)
-    mapfile -t pj_name < <"$pj"
+    pj=$(ls "$dir")
+    mapfile -t pj_name < <("$pj")
     projects=("ssot" "whatsapp-gateway" "bedrock-mantle-proxy" "personal-agent" "dice-dashboard")
 
 
