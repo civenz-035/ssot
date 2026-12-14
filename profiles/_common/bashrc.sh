@@ -136,25 +136,7 @@ fi
 [[ -f "$HOME/.bash_aliases" ]] && source "$HOME/.bash_aliases"
 [[ -f "$HOME/.openclaw-2/completions/openclaw.bash" ]] && source "$HOME/.openclaw-2/completions/openclaw.bash"
 # ── 9b. Lazy third-party helpers (loaded on first use — ~1,100 lines saved) ──
-_ssot_lazy_maths() {
-    unset -f mth math calc bc_ slv solve 2>/dev/null
-    local _maths_sh=""
-    for _cand in "${MATHS_HELPER_DIR:-}/maths.sh" "${PROJECTS_DIR:-$HOME/projects}/maths-helper/maths.sh" "$HOME/.maths-helper/maths.sh"; do
-        [[ -f "$_cand" ]] && { _maths_sh="$_cand"; break; }
-    done
-    if [[ -n "$_maths_sh" ]]; then
-        source "$_maths_sh"
-    else
-        echo "maths-helper not installed: maths.sh not found" >&2
-        return 127
-    fi
-}
-mth()  { _ssot_lazy_maths; typeset -f mth  >/dev/null && mth  "$@"; }
-math() { _ssot_lazy_maths; typeset -f math >/dev/null && math "$@"; }
-calc() { _ssot_lazy_maths; typeset -f calc >/dev/null && calc "$@"; }
-bc_()  { _ssot_lazy_maths; typeset -f bc_  >/dev/null && bc_  "$@"; }
-slv()  { _ssot_lazy_maths; typeset -f slv  >/dev/null && slv  "$@"; }
-solve() { _ssot_lazy_maths; typeset -f solve >/dev/null && solve "$@"; }
+_
 
 _ssot_lazy_sim() {
     local _sim="${DICE_SIM_DIR:-${PROJECTS_DIR:-$HOME/projects}/simulator}"
