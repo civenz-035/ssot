@@ -63,7 +63,7 @@ export TAILSCALE_IP_DICE_LAB=100.119.5.0
 # ============================================================
 # Auto-loads drop-in node profiles from $SSOT/bootstrap/nodes/*.node.env
 # Schema per node: NODE_<NAME>_{HOST,USER,PORT,ST_PORT,ST_KEY,ST_ID,ST_URL}
-_SSOT_ROOT="${SSOT:-$HOME/ssot}"
+_SSOT_ROOT="${SSOT:-$HOME/projects/ssot}"
 if [[ -f "${_SSOT_ROOT}/bootstrap/nodes/loader.sh" ]]; then
     # shellcheck source=/dev/null
     source "${_SSOT_ROOT}/bootstrap/nodes/loader.sh"
@@ -82,8 +82,8 @@ ssot_node_names() {
     local -a _names=()
     if declare -p SSOT_REGISTERED_NODES >/dev/null 2>&1 && [[ ${#SSOT_REGISTERED_NODES[@]} -gt 0 ]]; then
         _names=("${SSOT_REGISTERED_NODES[@]}")
-    elif [[ -d "${SSOT:-$HOME/ssot}/bootstrap/nodes" ]]; then
-        for _n in "${SSOT:-$HOME/ssot}"/bootstrap/nodes/*.node.env; do
+    elif [[ -d "${SSOT:-$HOME/projects/ssot}/bootstrap/nodes" ]]; then
+        for _n in "${SSOT:-$HOME/projects/ssot}"/bootstrap/nodes/*.node.env; do
             [[ -f "$_n" ]] || continue
             _n="${_n##*/}"
             _names+=("${_n%.node.env}")

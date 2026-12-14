@@ -13,7 +13,7 @@ if [[ -z "${SSOT:-}" ]]; then
         [[ -L "$_this" ]] && _this=$(readlink -f "$_this" 2>/dev/null || realpath "$_this" 2>/dev/null || echo "$_this")
         SSOT="$(cd "$(dirname "$_this")/../.." 2>/dev/null && pwd)"
     else
-        SSOT="$HOME/ssot"
+        SSOT="$HOME/projects/ssot"
     fi
     export SSOT
 fi

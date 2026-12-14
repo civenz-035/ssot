@@ -101,9 +101,9 @@ WSL_DISTRO="${WSL_DISTRO_NAME:-${WSL_DISTRO:-Ubuntu-22.04}}"
 p() {
   if ! command -v cb_read >/dev/null 2>&1; then
     if command -v _check >/dev/null 2>&1; then
-      _check -f "${SSOT:-$HOME/ssot}/core/ssh_toolkit.sh" "source" 2>/dev/null
-    elif [[ -f "${SSOT:-$HOME/ssot}/core/ssh_toolkit.sh" ]]; then
-      source "${SSOT:-$HOME/ssot}/core/ssh_toolkit.sh" 2>/dev/null
+      _check -f "${SSOT:-$HOME/projects/ssot}/core/ssh_toolkit.sh" "source" 2>/dev/null
+    elif [[ -f "${SSOT:-$HOME/projects/ssot}/core/ssh_toolkit.sh" ]]; then
+      source "${SSOT:-$HOME/projects/ssot}/core/ssh_toolkit.sh" 2>/dev/null
     fi
   fi
   local raw converted drive rest distro

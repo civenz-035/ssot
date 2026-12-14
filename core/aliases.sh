@@ -55,30 +55,30 @@ alias rbdb='rbfe && opdb'
 # ── 4. SSOT Core CLI Tools (bin/) ──
 alias jenv='cn lg b "$JOE_ENV"'
 alias repos='cn lg b "$SSOT"'
-alias envm='bash "${SSOT:-$HOME/ssot}/bin/env-manager.sh"'
-alias envmgr='bash "${SSOT:-$HOME/ssot}/bin/env-manager.sh"'
-alias ssotdb='bash "${SSOT:-$HOME/ssot}/bin/dashboard.sh"'
-alias dash_board='bash "${SSOT:-$HOME/ssot}/bin/dashboard.sh"'
-alias cltui='bash "${SSOT:-$HOME/ssot}/bin/dist-tui.sh"'
+alias envm='bash "${SSOT:-$HOME/projects/ssot}/bin/env-manager.sh"'
+alias envmgr='bash "${SSOT:-$HOME/projects/ssot}/bin/env-manager.sh"'
+alias ssotdb='bash "${SSOT:-$HOME/projects/ssot}/bin/dashboard.sh"'
+alias dash_board='bash "${SSOT:-$HOME/projects/ssot}/bin/dashboard.sh"'
+alias cltui='bash "${SSOT:-$HOME/projects/ssot}/bin/dist-tui.sh"'
 
 # Mesh Sync (git across ssot nodes)
-alias meshsync='bash "${SSOT:-$HOME/ssot}/bin/mesh-sync.sh"'
-alias ms='bash "${SSOT:-$HOME/ssot}/bin/mesh-sync.sh"'
-alias mst='bash "${SSOT:-$HOME/ssot}/bin/mesh-sync.sh" status'
-alias msp='bash "${SSOT:-$HOME/ssot}/bin/mesh-sync.sh" pull'
-alias mso='bash "${SSOT:-$HOME/ssot}/bin/mesh-sync.sh" push'
-alias msfp='bash "${SSOT:-$HOME/ssot}/bin/mesh-sync.sh" fanpull'
-alias msfq='bash "${SSOT:-$HOME/ssot}/bin/mesh-sync.sh" fanpush'
+alias meshsync='bash "${SSOT:-$HOME/projects/ssot}/bin/mesh-sync.sh"'
+alias ms='bash "${SSOT:-$HOME/projects/ssot}/bin/mesh-sync.sh"'
+alias mst='bash "${SSOT:-$HOME/projects/ssot}/bin/mesh-sync.sh" status'
+alias msp='bash "${SSOT:-$HOME/projects/ssot}/bin/mesh-sync.sh" pull'
+alias mso='bash "${SSOT:-$HOME/projects/ssot}/bin/mesh-sync.sh" push'
+alias msfp='bash "${SSOT:-$HOME/projects/ssot}/bin/mesh-sync.sh" fanpull'
+alias msfq='bash "${SSOT:-$HOME/projects/ssot}/bin/mesh-sync.sh" fanpush'
 
 # ── 5. SSOT Vault, Nodes & SSH Audit (bootstrap/) ──
-alias vault='bash "${SSOT:-$HOME/ssot}/bootstrap/vault/ssot-vault.sh"'
-alias ssot-vault='bash "${SSOT:-$HOME/ssot}/bootstrap/vault/ssot-vault.sh"'
-alias secret-setup='bash "${SSOT:-$HOME/ssot}/bootstrap/vault/secret-setup.sh"'
-alias node-register='bash "${SSOT:-$HOME/ssot}/bootstrap/nodes/node-register.sh"'
-alias node-status='bash "${SSOT:-$HOME/ssot}/bootstrap/nodes/node-status.sh"'
-alias nodestatus='bash "${SSOT:-$HOME/ssot}/bootstrap/nodes/node-status.sh"'
-alias ns='bash "${SSOT:-$HOME/ssot}/bootstrap/nodes/node-status.sh"'
-alias ssh-audit='bash "${SSOT:-$HOME/ssot}/bootstrap/scripts/ssh_audit.sh"'
+alias vault='bash "${SSOT:-$HOME/projects/ssot}/bootstrap/vault/ssot-vault.sh"'
+alias ssot-vault='bash "${SSOT:-$HOME/projects/ssot}/bootstrap/vault/ssot-vault.sh"'
+alias secret-setup='bash "${SSOT:-$HOME/projects/ssot}/bootstrap/vault/secret-setup.sh"'
+alias node-register='bash "${SSOT:-$HOME/projects/ssot}/bootstrap/nodes/node-register.sh"'
+alias node-status='bash "${SSOT:-$HOME/projects/ssot}/bootstrap/nodes/node-status.sh"'
+alias nodestatus='bash "${SSOT:-$HOME/projects/ssot}/bootstrap/nodes/node-status.sh"'
+alias ns='bash "${SSOT:-$HOME/projects/ssot}/bootstrap/nodes/node-status.sh"'
+alias ssh-audit='bash "${SSOT:-$HOME/projects/ssot}/bootstrap/scripts/ssh_audit.sh"'
 
 # ── 6. AWS Management (SSOT-based) ──
 alias aws-clean='aws_profile_cleanup'
@@ -89,7 +89,7 @@ alias aws-resources='aws_resource_check'
 # ── 7. Vault Integration ──
 # AWS secrets are managed via vault (~/ssot/bootstrap/vault/)
 # Workflow: vault set AWS_ACCESS_KEY_ID "value" → vault lock → git push
-alias vault='bash "${SSOT:-$HOME/ssot}/bootstrap/vault/ssot-vault.sh"'
+alias vault='bash "${SSOT:-$HOME/projects/ssot}/bootstrap/vault/ssot-vault.sh"'
 
 # ── 7. External Companion Projects (codetrans & dice-simulator) ──
 alias py='python3'

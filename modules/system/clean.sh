@@ -478,7 +478,7 @@ big_clean() {
     fi
 
     # ── resolve scan root ────────────────────────────────────
-    local scan_root="${target:-${SSOT:-$HOME/ssot}}"
+    local scan_root="${target:-${SSOT:-$HOME/projects/ssot}}"
     [[ -d "$scan_root" ]] || { cn 196 b "✗ Directory not found: $scan_root"; return 1; }
 
     # ── separator helper ─────────────────────────────────────

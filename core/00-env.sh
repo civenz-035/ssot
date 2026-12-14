@@ -25,16 +25,16 @@
 if [[ "${_SSOT_ENV_SOURCED:-0}" != "1" ]]; then
     if [[ -f "$HOME/.env" ]]; then
         source "$HOME/.env"
-    elif [[ -f "${SSOT:-$HOME/ssot}/.env" ]]; then
-        source "${SSOT:-$HOME/ssot}/.env"
-    elif [[ -f "${SCRIPTS_PATH:-$HOME/ssot}/.env" ]]; then
-        source "${SCRIPTS_PATH:-$HOME/ssot}/.env"
+    elif [[ -f "${SSOT:-$HOME/projects/ssot}/.env" ]]; then
+        source "${SSOT:-$HOME/projects/ssot}/.env"
+    elif [[ -f "${SCRIPTS_PATH:-$HOME/projects/ssot}/.env" ]]; then
+        source "${SCRIPTS_PATH:-$HOME/projects/ssot}/.env"
     fi
 
     if [[ -f "$HOME/.env.secret" ]]; then
         source "$HOME/.env.secret"
-    elif [[ -f "${SSOT:-$HOME/ssot}/.env.secret" ]]; then
-        source "${SSOT:-$HOME/ssot}/.env.secret"
+    elif [[ -f "${SSOT:-$HOME/projects/ssot}/.env.secret" ]]; then
+        source "${SSOT:-$HOME/projects/ssot}/.env.secret"
     fi
 
     # Mark as loaded so a later source (e.g. ~/.local/bin/env) never reloads secrets
@@ -233,8 +233,8 @@ fi
 export _USER="${USER:-${USERNAME:-$(whoami 2>/dev/null)}}"
 
 # ── Global constants migrated from joe.sh ──
-export SCRIPTS_PATH="${SSOT:-$HOME/ssot}"
-export COLOR_PATH="${SSOT:-$HOME/ssot}"
+export SCRIPTS_PATH="${SSOT:-$HOME/projects/ssot}"
+export COLOR_PATH="${SSOT:-$HOME/projects/ssot}"
 export htm="/data/data/com.termux/files/home"   # Termux home (cross-env ref)
 export OP_DIR="${HOME}"
 export msync="${MAIN_SYNC_DIR}"
@@ -314,8 +314,8 @@ export CURRENT_OC_PROFILE="${CURRENT_OC_PROFILE:-None (Default)}"
 # ============================================================
 # 6. NODE REGISTRY & MESH NETWORK (Centralized in core/node-mesh.sh)
 # ============================================================
-if [[ -f "${SSOT:-$HOME/ssot}/core/node-mesh.sh" ]]; then
-    source "${SSOT:-$HOME/ssot}/core/node-mesh.sh"
+if [[ -f "${SSOT:-$HOME/projects/ssot}/core/node-mesh.sh" ]]; then
+    source "${SSOT:-$HOME/projects/ssot}/core/node-mesh.sh"
 fi
 
 # ============================================================

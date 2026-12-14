@@ -533,7 +533,7 @@ _check_func() {
             set -- "${@:1:$(( $# - 1 ))}"
         fi
     fi
-    context="${context:-${SSOT:-${repository:-$HOME/ssot}}}"
+    context="${context:-${SSOT:-${repository:-$HOME/projects/ssot}}}"
 
     local _items
     for item in "$@"; do
@@ -564,10 +564,10 @@ _check_func() {
     done
     return $err
 }
-if [[ -f "${SSOT:-$HOME/ssot}/core/runtime/checker.sh" ]]; then
-    _check -f "${SSOT:-$HOME/ssot}/core/runtime/checker.sh"
+if [[ -f "${SSOT:-$HOME/projects/ssot}/core/runtime/checker.sh" ]]; then
+    _check -f "${SSOT:-$HOME/projects/ssot}/core/runtime/checker.sh"
 fi
-if [[ -f "${SSOT:-$HOME/ssot}/core/runtime/lazy_load.sh" ]]; then
-    _check -f "${SSOT:-$HOME/ssot}/core/runtime/lazy_load.sh"
+if [[ -f "${SSOT:-$HOME/projects/ssot}/core/runtime/lazy_load.sh" ]]; then
+    _check -f "${SSOT:-$HOME/projects/ssot}/core/runtime/lazy_load.sh"
 fi
 

@@ -6,7 +6,7 @@
 # 1. Colors & escape helpers (PS1-safe: ทุก escape sequence ต้องหุ้มด้วย \[ ... \])
 # รองรับ psc <color> [style] <text...> ตามมาตรฐาน SSOT Color Engine V3 (core/01-colors.sh)
 if ! command -v psc >/dev/null 2>&1; then
-    _color_src="${SSOT:-${SCRIPTS_PATH:-$HOME/ssot}}/core/01-colors.sh"
+    _color_src="${SSOT:-${SCRIPTS_PATH:-$HOME/projects/ssot}}/core/01-colors.sh"
     [[ -f "$_color_src" ]] && source "$_color_src" 2>/dev/null
 fi
 

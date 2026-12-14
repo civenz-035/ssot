@@ -223,7 +223,7 @@ fi
 # Source pkg_manager if available (repo may already be cloned)
 # Canonical path is modules/system/pkg_manager.sh
 _PKG_MGR=""
-for _cand_dir in "${SSOT:-}" "$HOME/ssot"; do
+for _cand_dir in "${SSOT:-}" "$HOME/projects/ssot"; do
     [[ -z "$_cand_dir" ]] && continue
     if [[ -f "$_cand_dir/modules/system/pkg_manager.sh" ]]; then
         _PKG_MGR="$_cand_dir/modules/system/pkg_manager.sh"
@@ -356,8 +356,8 @@ if [[ -z "${SSOT:-}" ]]; then
     else
         if [[ -d "$HOME/projects/ssot" ]]; then
             SSOT="$HOME/projects/ssot"
-        elif [[ -d "$HOME/ssot" ]]; then
-            SSOT="$HOME/ssot"
+        elif [[ -d "$HOME/projects/ssot" ]]; then
+            SSOT="$HOME/projects/ssot"
         else
             SSOT="${PROJECTS_DIR:-$HOME/projects}/ssot"
         fi
@@ -767,7 +767,7 @@ ENV_TARGET="$BIN_DIR/env"
 
 # Find template: try $SSOT first, then fallback to ~/ssot
 ENV_TEMPLATE=""
-for _dir in "$SSOT" "$HOME/ssot"; do
+for _dir in "$SSOT" "$HOME/projects/ssot"; do
     if [[ -f "$_dir/bootstrap/templates/env" ]]; then
         ENV_TEMPLATE="$_dir/bootstrap/templates/env"
         break
@@ -797,8 +797,8 @@ esac
 if [[ -z "${SSOT:-}" ]]; then
     if [[ -d "${PROJECTS_DIR:-$HOME/projects}/ssot" ]]; then
         export SSOT="${PROJECTS_DIR:-$HOME/projects}/ssot"
-    elif [[ -d "$HOME/ssot" ]]; then
-        export SSOT="$HOME/ssot"
+    elif [[ -d "$HOME/projects/ssot" ]]; then
+        export SSOT="$HOME/projects/ssot"
     fi
 fi
 

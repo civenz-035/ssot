@@ -6,6 +6,6 @@
 # ============================================================
 export JOE_ENV="${JOE_ENV:-WSL2}"
 export MY_DEVICE="${MY_DEVICE:-wsl2}"
-export SSOT="${SSOT:-$HOME/ssot}"
+export SSOT="${SSOT:-$HOME/projects/ssot}"
 
 [[ -f "$SSOT/profiles/_common/zshrc.zsh" ]] && source "$SSOT/profiles/_common/zshrc.zsh"

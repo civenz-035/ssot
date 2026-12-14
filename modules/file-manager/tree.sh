@@ -58,7 +58,7 @@ alias t='treegu'
 # มากกว่า 1 ไฟล์ เพื่อให้รู้ว่าต้อง merge ที่ไหน
 # ============================================================
 merge_functions() {
-    local root="${SSOT:-$HOME/ssot}"
+    local root="${SSOT:-$HOME/projects/ssot}"
     echo "🔍 Scanning duplicate function definitions in $root ..."
     # เก็บ: ชื่อฟังก์ชัน -> ไฟล์ที่นิยาม
     grep -rnE '^[a-zA-Z_][a-zA-Z0-9_]*\(\)[[:space:]]*\{' "$root" --include="*.sh" 2>/dev/null \

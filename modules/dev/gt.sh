@@ -17,7 +17,7 @@ gt_registry_init() {
     GT_PROJECT_ORDER=()
 
     gt_register_project ssot \
-        "${SSOT_DIR:-$HOME/ssot}"
+        "${SSOT_DIR:-$HOME/projects/ssot}"
 
     gt_register_project simulator \
         "${DICE_SIM_DIR:-${sim:-${PROJECTS_DIR:-$HOME/projects}/simulator}}"

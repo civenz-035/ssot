@@ -6,6 +6,6 @@
 # ============================================================
 export JOE_ENV="${JOE_ENV:-REDMI}"
 export MY_DEVICE="${MY_DEVICE:-redmi}"
-export SSOT="${SSOT:-$HOME/ssot}"
+export SSOT="${SSOT:-$HOME/projects/ssot}"
 
 [[ -f "$SSOT/profiles/_common/bashrc.sh" ]] && source "$SSOT/profiles/_common/bashrc.sh"

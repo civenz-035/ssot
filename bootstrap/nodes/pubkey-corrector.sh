@@ -533,8 +533,8 @@ _fanout_one() {
     local _script
     _script="$(mktemp)"
     {
-        echo 'd="${SSOT:-$HOME/ssot}"'
-        echo 'for cand in "$d" /data/data/com.termux/files/home/ssot "$HOME/ssot"; do'
+        echo 'd="${SSOT:-$HOME/projects/ssot}"'
+        echo 'for cand in "$d" /data/data/com.termux/files/home/ssot "$HOME/projects/ssot"; do'
         echo '  if [ -d "$cand/.git" ]; then d="$cand"; break; fi'
         echo 'done'
         echo 'if [ ! -d "$d/.git" ]; then echo "FANOUT: NO_REPO"; exit 3; fi'

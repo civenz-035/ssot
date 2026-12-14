@@ -30,7 +30,7 @@ find_(){
 }
 
 # รายการ Symlink ทั้งหมดภายใต้การจัดการของ SSOT
-SSOT="${SSOT:-$HOME/ssot}"
+SSOT="${SSOT:-$HOME/projects/ssot}"
 ssot_link=(
     "$HOME/.bashrc"
     "$HOME/.zshrc"

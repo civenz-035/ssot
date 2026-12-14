@@ -13,7 +13,7 @@ unsetopt KSH_ARRAYS SH_WORD_SPLIT GLOB_SUBST 2>/dev/null || true
 setopt NO_NOMATCH NULL_GLOB 2>/dev/null || true
 typeset -g -U fpath path PATH 2>/dev/null || true
 
-export SSOT="${SSOT:-$HOME/ssot}"
+export SSOT="${SSOT:-$HOME/projects/ssot}"
 export TERM="${TERM:-xterm-256color}"
 export COLORTERM="${COLORTERM:-truecolor}"
 

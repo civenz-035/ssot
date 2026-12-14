@@ -9,7 +9,7 @@
 # ============================================================
 
 # path ไปยังไฟล์ใหญ่
-_FM_MANAGER_PATH="${SSOT:-$HOME/ssot}/modules/file-manager/bash-manager.sh"
+_FM_MANAGER_PATH="${SSOT:-$HOME/projects/ssot}/modules/file-manager/bash-manager.sh"
 
 # ============================================================
 # _register_lazy — สร้าง stub wrapper functions แบบ lazy-load

@@ -266,7 +266,7 @@ sc() {
   local _ssot=""
   for p in \
       "${SSOT:-}" \
-      "$HOME/ssot" \
+      "$HOME/projects/ssot" \
       "$SSOT" \
       "/data/data/com.termux/files/home/ssot"; do
     [[ -n "$p" && -d "$p" ]] && { _ssot="$p"; break; }

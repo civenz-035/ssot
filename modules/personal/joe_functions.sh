@@ -107,7 +107,7 @@ g(){
             cn 10 bi "DONE update sim"
             ;;
       -ssot|--SSOT)
-            cd $HOME/ssot
+            cd $HOME/projects/ssot
             git_joe "$@"
             ;;
       -mhp|--maths-helper)

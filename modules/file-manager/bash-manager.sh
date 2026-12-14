@@ -23,7 +23,7 @@
 
 
 # Ensure SCRIPTS_PATH is set (needed for sourcing other modules)
-export SCRIPTS_PATH="${SCRIPTS_PATH:-$HOME/ssot}"
+export SCRIPTS_PATH="${SCRIPTS_PATH:-$HOME/projects/ssot}"
 
 # Source colors from SSOT (core/01-colors.sh) if not already loaded
 if ! command -v c >/dev/null 2>&1; then
@@ -248,8 +248,8 @@ _confirm() {
 
 _human_size() {
   local bytes=${1:-0}
-  if ! command -v mth >/dev/null 2>&1 && [[ -f "${SCRIPTS_PATH:-$HOME/ssot}/functions/00.1-function-tools.sh" ]]; then
-    source "${SCRIPTS_PATH:-$HOME/ssot}/functions/00.1-function-tools.sh" 2>/dev/null
+  if ! command -v mth >/dev/null 2>&1 && [[ -f "${SCRIPTS_PATH:-$HOME/projects/ssot}/functions/00.1-function-tools.sh" ]]; then
+    source "${SCRIPTS_PATH:-$HOME/projects/ssot}/functions/00.1-function-tools.sh" 2>/dev/null
   fi
   if   (( bytes >= 1073741824 )); then printf "%s GB" "$(mth 1 "$bytes/1073741824")"
   elif (( bytes >= 1048576    )); then printf "%s MB" "$(mth 1 "$bytes/1048576")"

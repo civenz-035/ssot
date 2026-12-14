@@ -6,7 +6,7 @@
 #   - MSYS2    → profiles/msys2/.bashrc
 #   - Git Bash → profiles/git-bash/.bashrc
 # ============================================================
-export SSOT="${SSOT:-$HOME/ssot}"
+export SSOT="${SSOT:-$HOME/projects/ssot}"
 
 if [[ -x /usr/bin/pacman || -f /etc/pacman.conf ]]; then
     [[ -f "$SSOT/profiles/msys2/.bashrc" ]] && source "$SSOT/profiles/msys2/.bashrc"

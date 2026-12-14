@@ -133,7 +133,7 @@ alias aws-resources='aws_resource_check'
 
 # ── Vault Shortcuts ──
 vault() {
-    bash "${SSOT:-$HOME/ssot}/bootstrap/vault/ssot-vault.sh" "$@"
+    bash "${SSOT:-$HOME/projects/ssot}/bootstrap/vault/ssot-vault.sh" "$@"
 }
 
 # Auto-check on load if in interactive shell

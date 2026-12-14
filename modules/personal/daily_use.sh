@@ -92,7 +92,7 @@ gclone() {
 
     case "$proj" in
         ssot|-ssot|--SSOT)
-            dir="$HOME/ssot"
+            dir="$HOME/projects/ssot"
             url="https://github.com/civenz-035/ssot.git"
             installer="$dir/bootstrap/install.sh"
             ;;
@@ -131,7 +131,7 @@ multi_git_manager() {
     local git_args=()
     
     # 0. อ้างอิงตัวแปรสภาพแวดล้อม SSOT เป็นหลัก (Fallback เข้า Path เริ่มต้น)
-    local ssot_dir="${SSOT_DIR:-$HOME/ssot}"
+    local ssot_dir="${SSOT_DIR:-$HOME/projects/ssot}"
     local simulator_dir="${DICE_SIM_DIR:-${sim:-${PROJECTS_DIR:-$HOME/projects}/simulator}}"
     local maths_dir="${MATHS_HELPER_DIR:-$HOME/.maths-helper}"
 

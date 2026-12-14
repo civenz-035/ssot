@@ -7,7 +7,7 @@
 
 set -e
 
-SSOT="${SSOT:-$HOME/ssot}"
+SSOT="${SSOT:-$HOME/projects/ssot}"
 PROFILE_DIR="$SSOT/profiles/dice-lab"
 
 echo "🎲 Installing DICE-LAB profile..."

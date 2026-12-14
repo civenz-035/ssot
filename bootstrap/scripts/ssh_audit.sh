@@ -67,7 +67,7 @@ case "$JOE_ENV" in
         export SSH_PORT=8024
         ;;
     WSL|WSL2)
-        export SSOT="${SSOT:-$HOME/ssot}"
+        export SSOT="${SSOT:-$HOME/projects/ssot}"
         export hpc="${hpc:-/mnt/c/Users/User}"
         export hwsl="${hwsl:-$HOME}"
         export DASHBOARD_DIR="${DASHBOARD_DIR:-$HOME/dashboard}"
@@ -80,7 +80,7 @@ case "$JOE_ENV" in
         export SSH_PORT=22
         ;;
     GIT-BASH)
-        export SSOT="${SSOT:-$HOME/ssot}"
+        export SSOT="${SSOT:-$HOME/projects/ssot}"
         export hpc="${hpc:-$HOME}"
         export hwsl="${hwsl:-//wsl.localhost/Ubuntu/home/usercivenz}"
         export DASHBOARD_DIR="${DASHBOARD_DIR:-$HOME/dashboard}"
@@ -93,7 +93,7 @@ case "$JOE_ENV" in
         export SSH_PORT=22
         ;;
     *)
-        export SSOT="${SSOT:-$HOME/ssot}"
+        export SSOT="${SSOT:-$HOME/projects/ssot}"
         export DASHBOARD_DIR="${DASHBOARD_DIR:-$HOME/dashboard}"
         export MAIN_SYNC_DIR="${MAIN_SYNC_DIR:-$HOME/main_sync}"
         export SSH_MUMU_PORT=8020
@@ -133,10 +133,10 @@ if [[ -f "$SSOT/core/00-env.sh" ]]; then
     # shellcheck source=/dev/null
     source "$SSOT/core/00-env.sh" || true
     set -u
-elif [[ -f "$HOME/ssot/core/00-env.sh" ]]; then
+elif [[ -f "$HOME/projects/ssot/core/00-env.sh" ]]; then
     set +u
     # shellcheck source=/dev/null
-    source "$HOME/ssot/core/00-env.sh" || true
+    source "$HOME/projects/ssot/core/00-env.sh" || true
     set -u
 fi
 

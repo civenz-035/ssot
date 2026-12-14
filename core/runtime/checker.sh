@@ -96,7 +96,7 @@ fi
 # -- lazy pkg guard (pkg_manager lives in modules/system/pkg_manager.sh) --
 _check_pkg() {
     if ! typeset -f pkg_manager >/dev/null 2>&1; then
-        local _mgr="${SSOT:-$HOME/ssot}/modules/system/pkg_manager.sh"
+        local _mgr="${SSOT:-$HOME/projects/ssot}/modules/system/pkg_manager.sh"
         if [[ -f "$_mgr" ]]; then
             # shellcheck disable=SC1090
             source "$_mgr" 2>/dev/null
@@ -112,7 +112,7 @@ _check_pkg() {
 # -- script-safe function guard: never prompt (no fzf/select in scripts) --
 _check_one_func() {
     local func="${1:-}"
-    local context="${2:-${SSOT:-${repository:-$HOME/ssot}}}"
+    local context="${2:-${SSOT:-${repository:-$HOME/projects/ssot}}}"
     if [[ -z "$func" ]]; then return 1; fi
     if _is_func_loaded "$func"; then return 0; fi
 
@@ -178,7 +178,7 @@ _check_func_safe() {
             set -- "${@:1:$(( $# - 1 ))}"
         fi
     fi
-    context="${context:-${SSOT:-${repository:-$HOME/ssot}}}"
+    context="${context:-${SSOT:-${repository:-$HOME/projects/ssot}}}"
 
     # 3. Collect target functions (array variable by reference, or positional args)
     local -a _target_funcs=()
@@ -245,7 +245,7 @@ _c_report() {
 }
 
 _check_compat() {
-    local target="${1:-${SSOT:-${repository:-$HOME/ssot}}}"
+    local target="${1:-${SSOT:-${repository:-$HOME/projects/ssot}}}"
     if [[ ! -e "$target" ]]; then
         echo "[_check_ -c] Target not found: $target" >&2
         return 1
