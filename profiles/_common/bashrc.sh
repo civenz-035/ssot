@@ -136,8 +136,6 @@ fi
 [[ -f "$HOME/.bash_aliases" ]] && source "$HOME/.bash_aliases"
 [[ -f "$HOME/.openclaw-2/completions/openclaw.bash" ]] && source "$HOME/.openclaw-2/completions/openclaw.bash"
 # ── 9b. Lazy third-party helpers (loaded on first use — ~1,100 lines saved) ──
-_
-
 _ssot_lazy_sim() {
     local _sim="${DICE_SIM_DIR:-${PROJECTS_DIR:-$HOME/projects}/simulator}"
     unset -f d-start dmenu gbb db run_deploy 2>/dev/null
