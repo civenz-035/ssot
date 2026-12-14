@@ -15,18 +15,10 @@ if [[ "${_SSOT_RC_LOADING:-0}" == "1" ]]; then
 fi
 
 # ── 1. Resolve SSOT root & load runtime helper ──
-if [[ -z "${SSOT:-}" ]]; then
-    if [[ -n "${ZSH_VERSION:-}" ]]; then
-        _joe_self="${(%):-%x}"
-    elif [[ -n "${BASH_SOURCE[0]:-}" ]]; then
-        _joe_self="${BASH_SOURCE[0]}"
-    else
-        _joe_self="$HOME/ssot/joe.sh"
-    fi
-    SSOT="$(cd "$(dirname "$_joe_self")" 2>/dev/null && pwd)"
-    export SSOT="${SSOT:-$HOME/ssot}"
-    unset _joe_self
-fi
+export PROJECTS_DIR="$HOME/projects"
+export SSOT="$PROJECTS_DIR/ssot"
+
+
 
 if ! typeset -f _check >/dev/null 2>&1; then
     [[ -f "$SSOT/core/runtime/helper.sh" ]] && source "$SSOT/core/runtime/helper.sh"
