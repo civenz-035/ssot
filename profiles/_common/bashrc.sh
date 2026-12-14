@@ -9,7 +9,7 @@
 _SSOT_RC_LOADING=1
 unset _JOE_LOADED_IN_RC
 
-export SSOT="${SSOT:-$HOME/ssot}"
+export SSOT="${SSOT:-$HOME/$PROJECTS_DIR/ssot}"
 
 # ── 1. Core Bash History & Window Options ──
 HISTCONTROL=ignoreboth

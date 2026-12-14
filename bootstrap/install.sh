@@ -26,6 +26,9 @@
 
 #set -euo pipefail
 set -uo pipefail
+PROJECTS_DIR="$HOME/projects"
+mkdir -p "$PROJECTS_DIR"
+export SSOT="$PROJECTS_DIR/ssot"
 
 # ── Minimal color helpers (no dependency on 01-colors.sh yet) ──
 if [[ -t 1 ]] && command -v tput >/dev/null 2>&1 && tput sgr0 >/dev/null 2>&1; then
