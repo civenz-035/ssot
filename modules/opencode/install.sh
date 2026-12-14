@@ -164,7 +164,7 @@ else
 fi
 
 # ── 3. Deploy Proxy Script ──
-PROXY_REPO_DIR="${BEDROCK_MANTLE_PROXY_DIR:-${HOME}/bedrock-mantle-proxy}"
+PROXY_REPO_DIR="${BEDROCK_MANTLE_PROXY_DIR:-${PROJECTS_DIR:-${HOME}/projects}/bedrock-mantle-proxy}"
 if [[ -f "${PROXY_REPO_DIR}/bedrock_mantle_proxy.py" ]]; then
     cp "${PROXY_REPO_DIR}/bedrock_mantle_proxy.py" "${AWS_DIR}/bedrock_mantle_proxy.py"
     chmod +x "${AWS_DIR}/bedrock_mantle_proxy.py"

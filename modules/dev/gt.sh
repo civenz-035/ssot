@@ -20,7 +20,7 @@ gt_registry_init() {
         "${SSOT_DIR:-$HOME/ssot}"
 
     gt_register_project simulator \
-        "${DICE_SIM_DIR:-${sim:-$HOME/simulator}}"
+        "${DICE_SIM_DIR:-${sim:-${PROJECTS_DIR:-$HOME/projects}/simulator}}"
 
     gt_register_project maths-helper \
         "${MATHS_HELPER_DIR:-$HOME/.maths-helper}"

@@ -30,7 +30,7 @@ _oc_get_python() {
 
 _oc_proxy_script() {
     # Prefer standalone repo (~/bedrock-mantle-proxy), fallback to cached ~/.aws script
-    local proxy_dir="${BEDROCK_MANTLE_PROXY_DIR:-${HOME}/bedrock-mantle-proxy}"
+    local proxy_dir="${BEDROCK_MANTLE_PROXY_DIR:-${PROJECTS_DIR:-$HOME/projects}/bedrock-mantle-proxy}"
     local repo_script="${proxy_dir}/bedrock_mantle_proxy.py"
     local cache_script="${HOME}/.aws/bedrock_mantle_proxy.py"
     if [[ -f "$repo_script" ]]; then
@@ -203,7 +203,7 @@ oc_proxy_install() {
 
 # ── CLI Wrapper (bedrock-cli) ──────────────────────────────────
 _oc_bedrock_cli() {
-    local proxy_dir="${BEDROCK_MANTLE_PROXY_DIR:-${HOME}/bedrock-mantle-proxy}"
+    local proxy_dir="${BEDROCK_MANTLE_PROXY_DIR:-${PROJECTS_DIR:-$HOME/projects}/bedrock-mantle-proxy}"
     local cli_script="${proxy_dir}/bedrock-cli.sh"
     if [[ ! -f "$cli_script" ]]; then
         echo "Error: bedrock-cli.sh not found at $cli_script" >&2
@@ -299,7 +299,7 @@ export BEDROCK_PROXY_URL="http://${BEDROCK_PROXY_HOST}:${BEDROCK_PROXY_PORT}"
 EOF
 
     # Add bedrock-cli to PATH if available
-    local proxy_dir="${BEDROCK_MANTLE_PROXY_DIR:-${HOME}/bedrock-mantle-proxy}"
+    local proxy_dir="${BEDROCK_MANTLE_PROXY_DIR:-${PROJECTS_DIR:-$HOME/projects}/bedrock-mantle-proxy}"
     if [[ -f "${proxy_dir}/bedrock-cli.sh" ]]; then
         echo "export BEDROCK_CLI=\"${proxy_dir}/bedrock-cli.sh\""
         echo "# CLI: bash \$BEDROCK_CLI \"your prompt\""

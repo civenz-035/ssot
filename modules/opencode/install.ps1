@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Install and setup OpenCode + AWS Bedrock Mantle Proxy on Windows (SSOT Node).
 .DESCRIPTION
@@ -57,8 +57,9 @@ if ($MissingPkgs.Count -gt 0) {
     Write-Ok "Python dependencies verified (botocore)."
 }
 
-# Copy proxy script from standalone repo (~/bedrock-mantle-proxy) to ~/.aws
-$ProxyRepoScript = Join-Path $UserHome "bedrock-mantle-proxy\bedrock_mantle_proxy.py"
+# Copy proxy script from standalone repo ($PROJECTS_DIR/bedrock-mantle-proxy) to ~/.aws
+$ProjectsDir = if ($env:PROJECTS_DIR) { $env:PROJECTS_DIR } else { Join-Path $UserHome "projects" }
+$ProxyRepoScript = Join-Path $ProjectsDir "bedrock-mantle-proxy\bedrock_mantle_proxy.py"
 if (Test-Path $ProxyRepoScript) {
     Copy-Item $ProxyRepoScript (Join-Path $AwsDir "bedrock_mantle_proxy.py") -Force
     Write-Ok "Proxy script copied to $AwsDir\bedrock_mantle_proxy.py"

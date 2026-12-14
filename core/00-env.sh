@@ -193,8 +193,9 @@ export WIN="win"
 export WSL="wsl"
 export WSL2="wsl2"
 export h="${HOME#$HOME/\~}"  # -- display string ~ instead of long path of home dir
-export MATHS_HELPER_DIR="$HOME/.maths-helper"
-export DICE_SIM_DIR="$HOME/simulator"
+export PROJECTS_DIR="${PROJECTS_DIR:-$HOME/projects}"
+export MATHS_HELPER_DIR="$PROJECTS_DIR/maths-helper"
+export DICE_SIM_DIR="$PROJECTS_DIR/simulator"
 export dsd="$DICE_SIM_DIR"
 export _py=${PYTHON_BIN}
 export hwsl=${HWSL}
@@ -217,7 +218,7 @@ export bin="$HOME/.local/bin"
 export pc_bin="$hpc/.local/bin"
 export wsl_bin="$hwsl/.local/bin"
 export wsl2_bin="$hwsl2/.local/bin"
-export agent_dir="$HOME/personal-agent"
+export agent_dir="$PROJECTS_DIR/personal-agent"
 
 
 
@@ -262,7 +263,7 @@ export bk_ssboom="${WIN_PATH}h/boom/Screenshots"
 
 
 # Dice Simulator — standalone repo (github.com/civenz-035/dice-simulator)
-export DICE_SIM_DIR="${DICE_SIM_DIR:-$HOME/simulator}"
+export DICE_SIM_DIR="${DICE_SIM_DIR:-$PROJECTS_DIR/simulator}"
 
 # ============================================================
 # 3. PYTHON & VIRTUAL ENVIRONMENT
@@ -284,10 +285,11 @@ export MATH_DEFAULT_SCALE="${MATH_DEFAULT_SCALE:-2}"
 export MATH_DEFAULT_MODE="${MATH_DEFAULT_MODE:-round}"   # round | up | down
 
 # ============================================================
-# 3.6 AWS BEDROCK MANTLE PROXY (Proxy repo: ~/bedrock-mantle-proxy/)
+# 3.6 AWS BEDROCK MANTLE PROXY (Proxy repo: $PROJECTS_DIR/bedrock-mantle-proxy)
 # ============================================================
 # Default values - can be overridden in ~/.env.secret
-# Used by: ~/bedrock-mantle-proxy, modules/opencode/opencode.sh
+# Used by: $PROJECTS_DIR/bedrock-mantle-proxy, modules/opencode/opencode.sh
+export BEDROCK_MANTLE_PROXY_DIR="${BEDROCK_MANTLE_PROXY_DIR:-$PROJECTS_DIR/bedrock-mantle-proxy}"
 export BEDROCK_MANTLE_REGION="${BEDROCK_MANTLE_REGION:-ap-southeast-2}"
 export BEDROCK_PROXY_HOST="${BEDROCK_PROXY_HOST:-${TAILSCALE_IP_DICE_LAB:-100.119.5.0}}"
 export BEDROCK_PROXY_PORT="${BEDROCK_PROXY_PORT:-4098}"
@@ -433,12 +435,12 @@ export POL_BK="${POL_BK:-$BEP20_BK}"
 
 export sim="$DICE_SIM_DIR"
 export mhp="$MATHS_HELPER_DIR"
-export CODETRANS_DIR="${CODETRANS_DIR:-$HOME/projects/codetrans}"
+export CODETRANS_DIR="${CODETRANS_DIR:-$PROJECTS_DIR/codetrans}"
 export agt="$HOME/agent"
-export wbot="$HOME/whatsapp-gateway"
-export cupid="$HOME/whatsapp-gateway"
-export bd_proxy="$HOME/bedrock-mantle-proxy"
-export dice_dir="$HOME/dice-dashboard"
+export wbot="$PROJECTS_DIR/whatsapp-gateway"
+export cupid="$PROJECTS_DIR/whatsapp-gateway"
+export bd_proxy="$PROJECTS_DIR/bedrock-mantle-proxy"
+export dice_dir="$PROJECTS_DIR/dice-dashboard"
 
 
 

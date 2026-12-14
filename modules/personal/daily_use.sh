@@ -102,7 +102,7 @@ gclone() {
             installer="$dir/install.sh"
             ;;
         sim|-sim|--simulator)
-            dir="$HOME/simulator"
+            dir="${PROJECTS_DIR:-$HOME/projects}/simulator"
             url="https://github.com/civenz-035/math-simulator.git"
             installer="$dir/install.sh"
             ;;
@@ -132,7 +132,7 @@ multi_git_manager() {
     
     # 0. อ้างอิงตัวแปรสภาพแวดล้อม SSOT เป็นหลัก (Fallback เข้า Path เริ่มต้น)
     local ssot_dir="${SSOT_DIR:-$HOME/ssot}"
-    local simulator_dir="${DICE_SIM_DIR:-${sim:-$HOME/simulator}}"
+    local simulator_dir="${DICE_SIM_DIR:-${sim:-${PROJECTS_DIR:-$HOME/projects}/simulator}}"
     local maths_dir="${MATHS_HELPER_DIR:-$HOME/.maths-helper}"
 
     # 1. คัดแยกชื่อโปรเจกต์

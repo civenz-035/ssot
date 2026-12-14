@@ -156,7 +156,7 @@ micro() {
 [[ -f "$HOME/.bash_aliases" ]] && source "$HOME/.bash_aliases"
 [[ -f "$HOME/.openclaw-2/completions/openclaw.bash" ]] && source "$HOME/.openclaw-2/completions/openclaw.bash" 2>/dev/null
 [[ -f "$HOME/.maths-helper/maths.sh" ]] && source "$HOME/.maths-helper/maths.sh"
-[[ -f "${DICE_SIM_DIR:-$HOME/simulator}/lib/alias.sh" ]] && source "${DICE_SIM_DIR:-$HOME/simulator}/lib/alias.sh"
+[[ -f "${DICE_SIM_DIR:-${PROJECTS_DIR:-$HOME/projects}/simulator}/lib/alias.sh" ]] && source "${DICE_SIM_DIR:-${PROJECTS_DIR:-$HOME/projects}/simulator}/lib/alias.sh"
 
 for _extra_bin in \
     "$HOME/.local/bin" \

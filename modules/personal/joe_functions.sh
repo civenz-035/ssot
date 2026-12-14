@@ -91,17 +91,18 @@ git_joe() {
  }
 g(){
   local repo=$1
-  local update_sim="$HOME/simulator/update.sh"
+  local _sim_dir="${DICE_SIM_DIR:-${PROJECTS_DIR:-$HOME/projects}/simulator}"
+  local update_sim="$_sim_dir/update.sh"
   shift
 
 
    case "$repo" in
       -sim|--simulator)
-            cd  $HOME/simulator &&
+            cd  "$_sim_dir" &&
             git_joe "$@"
             ;;
       -su|-sim--update)
-            cd  $HOME/simulator
+            cd  "$_sim_dir"
             bash $update_sim && 
             cn 10 bi "DONE update sim"
             ;;

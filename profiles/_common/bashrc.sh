@@ -153,7 +153,7 @@ slv()  { _ssot_lazy_maths; typeset -f slv  >/dev/null && slv  "$@"; }
 solve() { _ssot_lazy_maths; typeset -f solve >/dev/null && solve "$@"; }
 
 _ssot_lazy_sim() {
-    local _sim="${DICE_SIM_DIR:-$HOME/simulator}"
+    local _sim="${DICE_SIM_DIR:-${PROJECTS_DIR:-$HOME/projects}/simulator}"
     unset -f d-start dmenu gbb db run_deploy 2>/dev/null
     if [[ -f "$_sim/lib/alias.sh" ]]; then
         source "$_sim/lib/alias.sh"
@@ -166,7 +166,7 @@ d-start()    { _ssot_lazy_sim; typeset -f d-start    >/dev/null && d-start "$@";
 dmenu()      { _ssot_lazy_sim; typeset -f dmenu      >/dev/null && dmenu "$@"; }
 gbb()        { _ssot_lazy_sim; typeset -f gbb        >/dev/null && gbb "$@"; }
 db()         { _ssot_lazy_sim; typeset -f db         >/dev/null && db "$@"; }
-run_deploy() { _ssot_lazy_sim; bash "${DICE_SIM_DIR:-$HOME/simulator}/dice-dashboard/deploy.sh" "$@"; }
+run_deploy() { _ssot_lazy_sim; bash "${dice_dir:-${PROJECTS_DIR:-$HOME/projects}/dice-dashboard}/deploy.sh" "$@"; }
 alias dst='d-start'
 alias dmn='dmenu'
 
