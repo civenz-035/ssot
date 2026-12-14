@@ -18,7 +18,7 @@
 set -uo pipefail 2>/dev/null || true
 
 # --- Load Color Engine SSOT ---
-_SSOT_ROOT="${SSOT:-$HOME/ssot}"
+_SSOT_ROOT="${SSOT:-$HOME/projects/ssot}"
 if [[ -f "$_SSOT_ROOT/core/01-colors.sh" ]]; then
     source "$_SSOT_ROOT/core/01-colors.sh"
 elif [[ -f "$_SSOT_ROOT/01-colors.sh" ]]; then

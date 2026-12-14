@@ -67,7 +67,6 @@ replace_() {
         return 1
     fi
 
-    echo "🔍 ไฟล์ที่จะถูกแก้ไขใน '$dir':"
     local files
     files=$(grep -rlF --exclude-dir={.git,.venv,node_modules,__pycache__} "$search" "$dir")
 
@@ -76,20 +75,23 @@ replace_() {
         return 0
     fi
 
+    local count
+    count=$(echo "$files" | wc -l)
+
+    echo "🔍 ไฟล์ที่จะถูกแก้ไขใน '$dir':"
     echo "$files"
     echo "----------------------------------------"
-    read -r -p "⚠️ ต้องการแทนที่ '$search' -> '$replace' ในไฟล์ข้างต้นหรือไม่? [y/N]: " confirm
+    read -r -p "⚠️ พบทั้งหมด $count ไฟล์! ต้องการแทนที่ '$search' -> '$replace' หรือไม่? [y/N]: " confirm
 
     if [[ "$confirm" =~ ^[Yy]$ ]]; then
-        # ใช้ perl + ENVIRON เพื่อไม่ให้ติดปัญหาอักขระพิเศษ مثل $, /, "
-        SEARCH_STR="$search" REPLACE_STR="$replace" \
+        # ส่งตัวแปรเข้า env หน้า perl โดยตรง เพื่อให้ข้ามท่อ Pipe ไปได้ชัวร์ 100%
         grep -rlZF --exclude-dir={.git,.venv,node_modules,__pycache__} "$search" "$dir" \
-        | xargs -0 perl -pi -e 's/\Q$ENV{SEARCH_STR}\E/$ENV{REPLACE_STR}/g'
+        | xargs -0 env SEARCH_STR="$search" REPLACE_STR="$replace" \
+          perl -pi -e 's/\Q$ENV{SEARCH_STR}\E/$ENV{REPLACE_STR}/g'
         echo "✅ แทนที่ข้อความเรียบร้อยแล้ว!"
     else
         echo "🚫 ยกเลิกการแก้ไข"
     fi
 }
-
 
 

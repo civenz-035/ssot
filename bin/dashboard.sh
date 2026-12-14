@@ -21,7 +21,7 @@
 set -o pipefail 2>/dev/null || true
 
 # ── 1. Resolve SSOT Root ──
-_SSOT="${SSOT:-$HOME/ssot}"
+_SSOT="${SSOT:-$HOME/projects/ssot}"
 [[ ! -d "$_SSOT" ]] && _SSOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 export SSOT="$_SSOT"
 
@@ -172,7 +172,7 @@ _render_repository() {
 
     # Check available repos
     local repo_b_exists=false
-    [[ -d "$HOME/ssot" ]] && repo_b_exists=true
+    [[ -d "$HOME/projects/ssot" ]] && repo_b_exists=true
 
     # Git status
     local git_status="—"

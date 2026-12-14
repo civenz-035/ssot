@@ -129,8 +129,8 @@ remote_git() {  # remote_git <node> <subcommand...>
     local n="$1"; shift
     local subcmd="$*"
     node_ssh "$n" bash -s <<EOF
-d="\${SSOT:-\$HOME/ssot}"
-for cand in "\$d" /data/data/com.termux/files/home/ssot "\$HOME/ssot"; do
+d="\${SSOT:-\$HOME/projects/ssot}"
+for cand in "\$d" /data/data/com.termux/files/home/ssot "\$HOME/projects/ssot"; do
     if [ -d "\$cand/.git" ]; then d="\$cand"; break; fi
 done
 if [ ! -d "\$d/.git" ]; then echo "NO_REPO"; exit 3; fi
