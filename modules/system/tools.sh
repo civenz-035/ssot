@@ -167,7 +167,7 @@ emo_width() {
 #     all <msg>       → add + commit + pull --rebase + push (one-shot)
 #     <other>         → pass through to git
 git_() {
-  local repo=${SSOT:-"$HOME/ssot"}
+  local repo=${SSOT:-"$HOME/projects/ssot"}
   cd $repo &&
   if [[ -n "$1" ]]; then
      case "${1:-}" in
@@ -414,7 +414,7 @@ find_ali() {
 
         # 4.2 ค้นหาทั้งโฟลเดอร์ SSOT (ถ้าโฟลเดอร์นี้มีอยู่จริง)
         local ssot_search_dir="${SSOT:-${PROJECTS_DIR:-$HOME/projects}/ssot}"
-        [[ ! -d "$ssot_search_dir" && -d "$HOME/ssot" ]] && ssot_search_dir="$HOME/ssot"
+        [[ ! -d "$ssot_search_dir" && -d "$HOME/projects/ssot" ]] && ssot_search_dir="$HOME/projects/ssot"
         if [ -d "$ssot_search_dir" ]; then
             local folder_result
             # -r = ค้นหาในโฟลเดอร์ย่อยด้วย, -n = แสดงเลขบรรทัด, -H = แสดงชื่อไฟล์

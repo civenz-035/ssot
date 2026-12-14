@@ -29,8 +29,8 @@ if [[ -z "${JOE_ENV:-}" ]]; then
 fi
 
 # ── 3. SSOT auto-detection ──
-if [[ -z "${SSOT:-}" && -d "$HOME/ssot" ]]; then
-    export SSOT="$HOME/ssot"
+if [[ -z "${SSOT:-}" && -d "$HOME/projects/ssot" ]]; then
+    export SSOT="$HOME/projects/ssot"
 fi
 
 # ── 4. Load decrypted shared secrets ──
@@ -59,7 +59,7 @@ shell_setup() {
             ;;
     esac
 
-    local prof_dir="${SSOT:-$HOME/ssot}/profiles/$prof_name"
+    local prof_dir="${SSOT:-$HOME/projects/ssot}/profiles/$prof_name"
     local rc="" src=""
     for rc in .bashrc .zshrc; do
         [[ ( "$prof_name" == "git-bash" || "$prof_name" == "msys2" ) && "$rc" == ".zshrc" ]] && continue
@@ -213,7 +213,7 @@ repo_status() {
         fi
     }
 
-    local _root="${SSOT:-$HOME/ssot}"
+    local _root="${SSOT:-$HOME/projects/ssot}"
     _check_link ".bashrc"         "$HOME/.bashrc"                   "$_root/profiles"
     [[ "${JOE_ENV:-}" != "GIT-BASH" ]] && _check_link ".zshrc" "$HOME/.zshrc" "$_root/profiles"
     _check_link "bin/joe"         "$HOME/.local/bin/joe"            "$_root"
@@ -235,7 +235,7 @@ repo_status() {
 repo_list() {
     echo "Available repository:"
     echo "  ~/ssot — SSOT (Single Source of Truth)"
-    [[ -d "$HOME/ssot" ]] && echo "  Status: ✅ exists" || echo "  Status: ❌ not found"
+    [[ -d "$HOME/projects/ssot" ]] && echo "  Status: ✅ exists" || echo "  Status: ❌ not found"
 }
 
 # ── Auto-source joe.sh ONLY when not already driven by .bashrc/.zshrc ──

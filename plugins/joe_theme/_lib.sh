@@ -32,7 +32,7 @@ _JOE_THEME_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # ============================================================
 if ! command -v psc >/dev/null 2>&1; then
     for _joe_color_src in \
-        "${SSOT:-${SCRIPTS_PATH:-$HOME/ssot}}/core/01-colors.sh" \
+        "${SSOT:-${SCRIPTS_PATH:-$HOME/projects/ssot}}/core/01-colors.sh" \
         "$_JOE_THEME_ROOT/../../core/01-colors.sh"
     do
         if [[ -f "$_joe_color_src" ]]; then
