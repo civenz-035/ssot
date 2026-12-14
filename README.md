@@ -12,7 +12,9 @@
 
 ```bash
 git clone https://github.com/civenz-035/ssot.git ~/ssot
-bash ~/ssot/install.sh <ชื่อเครื่อง>
+PROJECT​S_DIR="$HOME/projects"
+mkdir -p $PROJECTS_DIR
+bash ~/$PROJECTS_DIR/ssot/install.sh <ชื่อเครื่อง>
 ```
 
 **ตัวอย่าง `<ชื่อเครื่อง>` ที่ระบุได้:**
