@@ -40,7 +40,7 @@ _SSOT_ENV_SOURCED=1
 # ============================================================
 # shell_setup() — Symlink shell profiles from $SSOT/profiles/
 # ============================================================
-shell_setup() {
+profile_link() {
     local env_="$(echo "${1:-${JOE_ENV:-$MY_DEVICE}}" | tr '[:lower:]' '[:upper:]')"
     local prof_name=""
     case "$env_" in
