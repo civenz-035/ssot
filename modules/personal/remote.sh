@@ -31,21 +31,7 @@ ensure_port_running() {
 }
 
 #ssh hekper
-dl="ssh dice-lab"
+
 
 
 #personal-agent-remote
-cupid_cmd(){
-    cd $agent_dir
-    python -m par "$@"
-}
-
-cupid(){
-
-   
-            case "$1" in
-                -h|--help) cupid_cmd --help ;;
-                *) cupid_cmd "$@"
-            esac
-            
-}

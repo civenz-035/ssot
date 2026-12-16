@@ -16,3 +16,9 @@ ssh_(){
     unset -f ssh_
     _C -q -f ssh_ && ssh_ "$@"
 }
+
+gg(){
+
+    _C -q -f "gt"
+    gt "$@"
+}
