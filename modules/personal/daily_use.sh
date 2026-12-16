@@ -585,3 +585,4 @@ gcommit() {
         git -C "$project_dir" push
     done
 }
+

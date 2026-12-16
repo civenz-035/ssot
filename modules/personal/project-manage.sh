@@ -2,35 +2,51 @@
 # ------------------------------------------------------------
 # File: project-manage.sh
 # ------------------------------------------------------------
-my-(){
-    local dir="$PROJECTS_DIR"
-    pj=$(ls "$dir")
-    mapfile -t pj_name < <("$pj")
-    projects=("ssot" "whatsapp-gateway" "bedrock-mantle-proxy" "personal-agent" "dice-dashboard")
+penv() {
+    local full_mode=false
+    local args=()
 
+    # 1. วนลูปคัดแยก Option ออกจากชื่อตัวแปร
+    for arg in "$@"; do
+        case "$arg" in
+            -f|--full)
+                full_mode=true
+                ;;
+            *)
+                args+=("$arg") # เก็บเฉพาะชื่อตัวแปรที่ต้องการตรวจเช็ค
+                ;;
+        esac
+    done
 
-for pp in "${pj_name[@]}"; do
+    # 2. ทำงานกับชื่อตัวแปรที่คัดเลือกมาแล้ว
+    for var in "${args[@]}"; do
+        if [ "$full_mode" = true ]; then
+            # แสดงรูปแบบการ declare ตัวแปร (เช่น declare -- MY_VAR="value")
+            declare -p "$var" | cut -d' ' -f3 2>/dev/null
+        else
+            # แสดงเฉพาะค่าข้างใน
+            printenv "$var"
+        fi
+    done
+}
 
-    cn lr b --bg 235 " $pp "
+my-pj() {
+    local dir="${PROJECTS_DIR:-$HOME/projects}"
+    local pj_name=()
 
-done
+    # วนลูปเฉพาะไดเรกทอรี (สังเกตเครื่องหมาย / ปิดท้าย)
+    for d in "$dir"/*/; do
+        [[ -d "$d" ]] || continue       # เช็คกันเหนียวว่าเป็นโฟลเดอร์จริง
+        pj_name+=("$(basename "$d")")   # ตัดเอาเฉพาะชื่อโฟลเดอร์ ไม่เอา path ยาว ๆ
+    done
 
-
-for p in "${projects[@]}"; do
-    cn lg b --bg 235 " $p "
-done
+    # วนลูปแสดงผล
+    for pp in "${pj_name[@]}"; do
+        cn lr b --bg 235 " $pp "
+    done
 }
 
 
 
 #declare -p BEDROCK_PROXY_HOST | cut -d' ' -f3
 
-#ดูคำที่ต้องการ
-search_(){
-
-    local dir=${1:-.}
-    shift 1
-    grep -rl --exclude-dir=.git --exclude-dir=.venv "$*" "$dir"
-
-    
-}
