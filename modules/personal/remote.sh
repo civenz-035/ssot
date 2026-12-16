@@ -30,11 +30,22 @@ ensure_port_running() {
     fi
 }
 
-# รันเฉพาะตอนเปิด Interactive Terminal
-#if [[ $- == *i* ]]; then
-#   ensure_port_running 4098 "oc start"
-    
-    # ตัวอย่างการเอาไปใช้กับบริการอื่น:
-    # ensure_port_running 3000 "npm run dev &"
-#fi
+#ssh hekper
+dl="ssh dice-lab"
 
+
+#personal-agent-remote
+cupid_cmd(){
+    cd $agent_dir
+    python -m par "$@"
+}
+
+cupid(){
+
+   
+            case "$1" in
+                -h|--help) cupid_cmd --help ;;
+                *) cupid_cmd "$@"
+            esac
+            
+}

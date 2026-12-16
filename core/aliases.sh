@@ -36,6 +36,7 @@ alias dbp='cd "$DASHBOARD_DIR"'
 alias sdc='cd "$SDCARD_PATH" && pwd'
 alias cdboom='cd "$boom"'
 alias bkboom='cd "$bk_boom"'
+alias dl="ssh dice-lab"
 
 
 # ── 3. System & File Manager ──
