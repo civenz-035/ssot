@@ -22,3 +22,9 @@ gg(){
     _C -q -f "gt"
     gt "$@"
 }
+
+gt(){
+    unset -f gt
+    _C -q -f "gt"
+    gt "$@"
+}
