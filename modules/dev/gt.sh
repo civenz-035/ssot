@@ -25,8 +25,8 @@ gt_registry_init() {
     gt_register_project maths-helper \
         "${MATHS_HELPER_DIR:-$HOME/.maths-helper}"
 
-    gt_register_project ez_colors \
-        "${EZ_COLORS_DIR:-$([ -d "$HOME/ez_colors" ] && echo "$HOME/ez_colors" || echo "$HOME/colors_toolkit")}"
+    gt_register_project dice-dashboard \
+        "${ddb:-$([ -d "$HOME/projects/dice-dashboard" ] && echo "$HOME/dice-dashboard" || echo "$HOME/dice-dashboard")}"
 
     local config="${GT_CONFIG_FILE:-$HOME/.config/gt/projects.conf}"
     local name path line
