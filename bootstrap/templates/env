@@ -40,37 +40,67 @@ _SSOT_ENV_SOURCED=1
 # ============================================================
 # shell_setup() — Symlink shell profiles from $SSOT/profiles/
 # ============================================================
+
 profile_link() {
     local env_="$(echo "${1:-${JOE_ENV:-$MY_DEVICE}}" | tr '[:lower:]' '[:upper:]')"
     local prof_name=""
+    local prof_dir=""
+    local rc="" src=""
+    local status=0
+
     case "$env_" in
         TERMUX|PI)  prof_name="termux" ;;
         MUMU|KALI)  prof_name="mumu" ;;
-        OPPO)       prof_name="oppo" ;;
-        WSL)        prof_name="wsl" ;;
-        WSL2)       prof_name="wsl2" ;;
-        GIT-BASH)   prof_name="git-bash" ;;
-        MSYS2)      prof_name="msys2" ;;
-        ACODEX)     prof_name="acodex" ;;
-        USERLAND)   prof_name="userland" ;;
+        OPPO)      prof_name="oppo" ;;
+        WSL)       prof_name="wsl" ;;
+        WSL2)      prof_name="wsl2" ;;
+        GIT-BASH)  prof_name="git-bash" ;;
+        MSYS2)     prof_name="msys2" ;;
+        ACODEX)    prof_name="acodex" ;;
+        USERLAND)  prof_name="userland" ;;
         *)
             echo "unknown environment '$env_': check \$JOE_ENV then run shell_setup again" >&2
             return 1
             ;;
     esac
 
-    local prof_dir="${SSOT:-$HOME/projects/ssot}/profiles/$prof_name"
-    local rc="" src=""
-    for rc in .bashrc .zshrc; do
-        [[ ( "$prof_name" == "git-bash" || "$prof_name" == "msys2" ) && "$rc" == ".zshrc" ]] && continue
+    prof_dir="${SSOT:-$HOME/projects/ssot}/profiles/$prof_name"
+
+    if [[ ! -d "$prof_dir" ]]; then
+        echo "❌ Profile directory not found: $prof_dir" >&2
+        return 1
+    fi
+
+    # Git Bash / MSYS2 use bash only
+    local rcs=(.bashrc .zshrc)
+
+    if [[ "$prof_name" == "git-bash" || "$prof_name" == "msys2" ]]; then
+        rcs=(.bashrc)
+    fi
+
+    for rc in "${rcs[@]}"; do
         src="$prof_dir/$rc"
-        if [[ -f "$src" ]]; then
-            rm -rf "$HOME/$rc"
-            ln -sf "$src" "$HOME/$rc" \
-                && echo "🔗 $HOME/$rc → $src" \
-                || echo "❌ Failed to link $HOME/$rc" >&2
+
+        if [[ ! -f "$src" ]]; then
+            echo "⚠️ Missing profile: $src" >&2
+            continue
+        fi
+
+        if ! rm -f "$HOME/$rc"; then
+            echo "❌ Failed to remove $HOME/$rc" >&2
+            status=1
+            continue
+        fi
+
+        if ln -sf "$src" "$HOME/$rc"; then
+            echo "🔗 $HOME/$rc → $src"
+        else
+            echo "❌ Failed to link $HOME/$rc" >&2
+            status=1
         fi
     done
+
+    return "$status"
 }
 
 # ============================================================
