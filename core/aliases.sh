@@ -39,6 +39,7 @@ alias bkboom='cd "$bk_boom"'
 alias dl="ssh dice-lab"
 alias agd='cd "$agd" && pwd'
 alias ddb='cd "$dice_dir" && pwd'
+alias cpd='cd "$cpd" && pwd'
 
 
 # ── 3. System & File Manager ──

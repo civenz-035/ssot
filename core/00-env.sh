@@ -443,6 +443,8 @@ export cupid="$PROJECTS_DIR/whatsapp-gateway"
 export bd_proxy="$PROJECTS_DIR/bedrock-mantle-proxy"
 export dice_dir="$PROJECTS_DIR/dice-dashboard"
 export ddb="$dice_dir"
+export cupid_dir="$HOME/projects/cupid-gateway"
+export cpd="$cupid_dir"
 
 
 

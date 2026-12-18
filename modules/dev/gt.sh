@@ -18,13 +18,8 @@ gt_registry_init() {
 
     gt_register_project ssot \
         "${SSOT_DIR:-$HOME/projects/ssot}"
-
-    gt_register_project simulator \
-        "${DICE_SIM_DIR:-${sim:-${PROJECTS_DIR:-$HOME/projects}/simulator}}"
-
-    gt_register_project maths-helper \
-        "${MATHS_HELPER_DIR:-$HOME/.maths-helper}"
-
+    gt_register_project cupid-gateway \
+        "${cupid_dir:-$HOME/projects/cupid-gateway}"    
     gt_register_project dice-dashboard \
         "${ddb:-$([ -d "$HOME/projects/dice-dashboard" ] && echo "$HOME/dice-dashboard" || echo "$HOME/dice-dashboard")}"
 
