@@ -138,111 +138,9 @@ fvar() {
     echo "=========================================="
 }
 
-# ==========================================
-# Helper Check Shell Type
-# ==========================================
-_is_func_loaded() {
-    local func_name="$1"
-    if [ -n "$ZSH_VERSION" ]; then
-        # สำหรับ Zsh
-        typeset -f "$func_name" >/dev/null 2>&1
-    else
-        # สำหรับ Bash และ POSIX Shell อื่นๆ
-        declare -F "$func_name" >/dev/null 2>&1
-    fi
-}
-# ==========================================
-# Main Functions
-# ==========================================
-
-# find_unsource_func — ค้นหาไฟล์ที่มี function นั้น
-# รองรับ: single result (return path) / multi result (interactive picker)
-# Usage: find_unsource_func <func_name> [search_dir]
-find_unsource_func() {
-    local func_name="$1"
-    local search_dir="${2:-${SSOT:-$repository}}"
-
-    if [ -z "$func_name" ]; then
-        echo "Usage: find_unsource_func <function_name> [directory]" >&2
-        return 1
-    fi
-
-    echo "🔍 Searching for function '$func_name' in '$search_dir'..." >&2
-
-    # รวบรวมทุก match
-    local -a matches
-    mapfile -t matches < <(
-        grep -rnlE "^\s*(function\s+${func_name}|${func_name}\s*\(\))" "$search_dir" 2>/dev/null
-    )
-
-    case "${#matches[@]}" in
-        0)
-            echo "❌ Function '$func_name' not found in '$search_dir'" >&2
-            return 1
-            ;;
-        1)
-            # พบแค่ 1 ไฟล์ → return ทันที (behavior เดิม)
-            echo "${matches[1]:-${matches[0]}}"
-            ;;
-        *)
-            # พบหลายไฟล์ → ให้ user เลือก
-            echo "⚠️  Found ${#matches[@]} files containing '$func_name':" >&2
-            if command -v fzf >/dev/null 2>&1; then
-                # fzf interactive picker (ถ้ามี)
-                local selected
-                selected=$(printf '%s\n' "${matches[@]}" | \
-                    fzf --prompt="Source which file? > " \
-                        --height=40% \
-                        --border \
-                        --preview="grep -n '${func_name}' {}" \
-                        --preview-window=down:5)
-                [[ -n "$selected" ]] && echo "$selected" || return 1
-            else
-                # Fallback: numbered select (built-in, zero dependency)
-                # Guard with -t 0: zsh's `select` prompts even on a closed
-                # stdin (/dev/null), which hangs or mis-reports in scripts.
-                local choice
-                if [[ -t 0 ]]; then
-                    select choice in "${matches[@]}" "Cancel"; do
-                        [[ "$choice" == "Cancel" || -z "$choice" ]] && return 1
-                        echo "$choice"
-                        return 0
-                    done
-                fi
-                printf '%s\n' "Cancel" >&2
-                return 1
-            fi
-            ;;
-    esac
-}
+# _is_func_loaded / find_unsource_func / auto_source / _guard_func
+# live in core/runtime/helper.sh (single canonical definitions)
 alias fusf='find_unsource_func'
-auto_source() {
-    local func="${1:-}"
-
-    [[ -n "$func" ]] || {
-        echo "Error: Please provide function name" >&2
-        return 1
-    }
-
-    # ตรวจสอบว่าฟังก์ชันถูกโหลดไว้แล้วหรือยัง (รองรับทั้ง Bash/Zsh)
-    _is_func_loaded "$func" && return 0
-
-    local script_path
-    script_path="$(find_unsource_func "$func" "${2:-${SSOT:-$repository}}")" || return 1
-
-    [[ -n "$script_path" ]] || {
-        echo "Error: Function '$func' not found" >&2
-        return 1
-    }
-
-    # สั่ง source ไฟล์สคริปต์ที่เจอ
-    if source "$script_path"; then
-        echo "✅ Sourced ($CURRENT_SHELL): $script_path"
-    else
-        echo "❌ Failed to source: $script_path" >&2
-        return 1
-    fi
-}
 alias ausf='auto_source'
 
 # ==========================================
@@ -284,14 +182,20 @@ replace_w() {
     local pairs=()
     local target="$PWD"
 
-    # 2. แยกแยะระหว่าง "คู่คำ" กับ "target_folder"
-    # ถ้า Parameter ตัวสุดท้ายไม่ใช่รูป pattern "X=Y" และเป็นโฟลเดอร์/ไฟล์ที่มีอยู่จริง ให้ถือว่าเป็น target
-    local last_arg="${!#}"
-    if [[ ! "$last_arg" =~ = ]] && [[ -e "$last_arg" ]]; then
-        target="$last_arg"
-        pairs=("${@:1:$#-1}") # เอา Parameter ทุกตัวยกเว้นตัวสุดท้าย
+    # รองรับรูปแบบเดิม: replace_w <old> <new> [target_folder]
+    if [[ "$1" != *=* && "${2:-}" != *=* ]]; then
+        pairs=("$1=${2:-}")
+        [[ -n "${3:-}" ]] && target="$3"
     else
-        pairs=("$@")         # เอา Parameter ทั้งหมดเป็นคู่คำ
+        # 2. แยกแยะระหว่าง "คู่คำ" กับ "target_folder"
+        # ถ้า Parameter ตัวสุดท้ายไม่ใช่รูป pattern "X=Y" และเป็นโฟลเดอร์/ไฟล์ที่มีอยู่จริง ให้ถือว่าเป็น target
+        local last_arg="${!#}"
+        if [[ ! "$last_arg" =~ = ]] && [[ -e "$last_arg" ]]; then
+            target="$last_arg"
+            pairs=("${@:1:$#-1}") # เอา Parameter ทุกตัวยกเว้นตัวสุดท้าย
+        else
+            pairs=("$@")         # เอา Parameter ทั้งหมดเป็นคู่คำ
+        fi
     fi
 
     # 3. ตรวจสอบรูปแบบ Input ของคู่คำ

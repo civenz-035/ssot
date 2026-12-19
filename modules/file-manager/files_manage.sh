@@ -86,7 +86,7 @@ _fm_node_vars() {
 }
 
 # Print transfer banner
-_fm_banner() {
+_fm_flow_banner() {
   local dir="$1" tag="$2" src="$3" dst="$4"
   c 226 b "${dir} "
   c 82 b "[${tag}]"
@@ -110,7 +110,7 @@ fm_send() {
   local _FM_USER _FM_HOST _FM_PORT _FM_PROTO _FM_TAG
   _fm_node_vars "$node" || return 1
 
-  _fm_banner "SEND" "$_FM_TAG" "$src" "${_FM_HOST}:${dst}"
+  _fm_flow_banner "SEND" "$_FM_TAG" "$src" "${_FM_HOST}:${dst}"
 
   if [[ "$_FM_PROTO" == "rsync" ]]; then
     _rsync_to "$_FM_USER" "$_FM_HOST" "$_FM_PORT" "$src" "$dst"
@@ -130,7 +130,7 @@ _fm_node_pull() {
   local _FM_USER _FM_HOST _FM_PORT _FM_PROTO _FM_TAG
   _fm_node_vars "$node" || return 1
 
-  _fm_banner "PULL" "$_FM_TAG" "${_FM_HOST}:${src}" "$dst"
+  _fm_flow_banner "PULL" "$_FM_TAG" "${_FM_HOST}:${src}" "$dst"
 
   if [[ "$_FM_PROTO" == "rsync" ]]; then
     _rsync_from "$_FM_USER" "$_FM_HOST" "$_FM_PORT" "$src" "$dst"
@@ -152,7 +152,7 @@ fm_sync() {
   local _FM_USER _FM_HOST _FM_PORT _FM_PROTO _FM_TAG
   _fm_node_vars "$node" || return 1
 
-  _fm_banner "SYNC" "$_FM_TAG" "$src" "${_FM_HOST}:${dst}"
+  _fm_flow_banner "SYNC" "$_FM_TAG" "$src" "${_FM_HOST}:${dst}"
   cn 208 "  -- mirror mode (destination will match source exactly)"
 
   if [[ "$_FM_PROTO" == "rsync" ]]; then

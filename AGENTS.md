@@ -1,4 +1,50 @@
 
+# SSOT — Agent Guide
+
+## Overview
+Personal shell-config "command center" (Bash + Zsh). Not an app — no package manifests, no build system, no test suite, no lint/format config. Everything is POSIX-ish shell scripts installed into a user's home directory and sourced from `.bashrc`/`.zshrc`. Runs across device profiles: Termux, MuMu, OPPO, Redmi, WSL, WSL2, Git Bash (Windows), MSYS2, AcodeX, UserLAnd. Repo: https://github.com/civenz-035/ssot
+
+## Setup
+- Requires Bash 4+ or Zsh 5+; scripts assume a Unix-like environment (Termux, WSL, Git Bash, etc.), not plain cmd/PowerShell.
+- Install on a machine: `bash install.sh <device>` (valid devices: `termux`, `mumu`, `oppo`, `redmi`, `wsl`, `wsl2`, `git-bash`, `msys2`, `acodex`, `userland`). This binds `.bashrc`/`.zshrc`, symlinks `bin/*.sh` into `~/.local/bin`, and registers the node.
+- The repo must live at `~/projects/ssot`; `joe.sh` sets `SSOT="$HOME/projects/ssot"` via `PROJECTS_DIR`.
+- Environment variables: names are documented in `.env.example` (committed template). Real values live in `~/.env` (machine-local, gitignored) and `~/.env.secret` (managed by the AES-256 vault in `bootstrap/vault/`). Never commit or print secret values. Key vars: `JOE_ENV` (device name), `SSOT`, `PROJECTS_DIR`, `NODE_HOST`, and per-device path vars set in `core/00-env.sh`.
+
+## Commands
+There is no `make`, `npm`, test runner, or CI. Commands that exist (all shell entry points):
+- `bash install.sh <device>` — install/bind a machine (root `install.sh` delegates to `bootstrap/install.sh`).
+- `bash joe.sh` or source it from an interactive shell — loads the whole environment.
+- `pp` / `qpp` — reload shell config after editing any script here (this is the "build" step; nothing to compile).
+- `db` (`bin/dashboard.sh`) — system health dashboard; useful as a smoke test.
+- `ns` (`bootstrap/nodes/node-status.sh`) — mesh node status.
+- `wtf <cmd>` — find which file defines a command/function/variable.
+- Syntax check: `bash -n <file>` works for plain bash scripts, but some files contain Zsh-only syntax inside `ZSH_VERSION`-guarded branches (e.g. `joe.sh` line 87 `typeset -gA ...=()`), so `bash -n` reports errors on them even though they load fine in a real shell. Verify hybrid files by sourcing in an actual shell instead.
+
+## Code layout
+- `joe.sh` — main entry point; eager-loads `core/*`, then lazy-loads `modules/` per category (`SSOT_LAZY_MODULES=1` on Git Bash/MSYS2).
+- `core/` — engine loaded eagerly in fixed order: `runtime/helper.sh`, `01-colors.sh`, `00-env.sh` (all per-device env vars/paths live here), `ssh-config.sh`, `ssh_toolkit.sh`, `3worlds.sh`, `aliases.sh`, `loader.sh`, `node-mesh.sh`.
+- `modules/<category>/*.sh` — auto-discovered by category (`system`, `dev`, `file-manager`, `personal`, `opencode`); drop a `.sh` file here and reload — no edits to `joe.sh` needed.
+- `profiles/` — per-device rc files; `_common/` holds shared code.
+- `bin/` — standalone CLI tools (symlinked into `~/.local/bin` by installer).
+- `plugins/` — `ez_colors` (color engine) and `joe_theme` (prompt themes).
+- `bootstrap/` — installer, node registry (`nodes/<name>.node.env`), encrypted vault (`vault/`), SSH/Tailscale maintenance scripts.
+
+## Conventions
+- SSOT variable rule: never invent a new env var if one exists in `core/00-env.sh`; never hardcode paths or IPs — resolve nodes with `ssot_node_resolve <name>` and use path helpers `path_to_win()` / `path_to_wsl()` from `core/node-mesh.sh`.
+- New interactive functions → `modules/<category>/<name>.sh`; new standalone CLI → `bin/`, then re-run the installer to re-link.
+- Keep scripts compatible with both Bash 4+ and Zsh 5+ (guard Zsh-only syntax with `[[ -n "${ZSH_VERSION:-}" ]]`); use forward slashes and LF line endings (see `.gitattributes`).
+- Secrets: machine-specific in `~/.env`, shared in the vault (`vault set/get/unlock/lock`); `.env` and `.env.secret` in the repo root are gitignored and must never be read into chat or committed.
+
+## Gotchas
+- `bash -n` false-positives on hybrid Bash/Zsh files (see Commands).
+- `joe.sh` guards against double-sourcing via `_SSOT_RC_LOADING` / `_JOE_LOADED_IN_RC` and runs `set +u` at the end — don't "fix" these.
+- On Windows, scripts run under Git Bash/MSYS path translation; always use `/c/...`-style paths in code, never `C:\...`.
+- WSL and WSL2 need separate Tailscale setups (`bootstrap/scripts/tailscale-separate.sh`); see `.github/skills/mesh-repair/SKILL.md` before touching mesh code.
+- `.env.example` contains lines with stray values (`="` etc.) — it is a template only; don't parse it as valid shell.
+- No tests exist; the only verification possible is sourcing the changed script in a real shell and running the affected command.
+
+---
+
 # Cupid Identity -
 
 

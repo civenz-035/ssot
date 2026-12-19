@@ -9,7 +9,7 @@
 # ============================================================
 
 if [[ -z "${SSOT:-}" ]]; then
-    _SSOT_COLOR_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-${(%):-%x}}")" 2>/dev/null && pwd)"
+    _SSOT_COLOR_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" 2>/dev/null && pwd)"
     _SSOT_ROOT_GUESS="$(cd "$_SSOT_COLOR_DIR/.." 2>/dev/null && pwd)"
 else
     _SSOT_ROOT_GUESS="$SSOT"

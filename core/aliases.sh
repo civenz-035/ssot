@@ -26,20 +26,7 @@ esac
 alias htm='cd "$htm"'
 alias hwsl='cd "$HWSL"'
 alias hpc='cd "$hpc"'
-alias hmp='cd "$hmp"'
-alias ssot='cd "$SSOT" && pwd'
-alias cdrp='cd "$SSOT" && cn 45 b "$PWD"'
-alias sim='cd "$sim" && pwd'
-alias cdd='cd "$DICE_SIM_DIR" && pwd'
-alias mhp='cd "$mhp" && pwd'
-alias dbp='cd "$DASHBOARD_DIR"'
-alias sdc='cd "$SDCARD_PATH" && pwd'
-alias cdboom='cd "$boom"'
-alias bkboom='cd "$bk_boom"'
-alias dl="ssh dice-lab"
-alias agd='cd "$agd" && pwd'
-alias ddb='cd "$dice_dir" && pwd'
-alias cpd='cd "$cpd" && pwd'
+
 
 
 # ── 3. System & File Manager ──

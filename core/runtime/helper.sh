@@ -2,7 +2,7 @@
 # ============================================================
 # core/runtime/helper.sh — SSOT Core Runtime & Shell Helpers
 # ============================================================
-_HELPER_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-${(%):-%x}}")" 2>/dev/null && pwd)"
+_HELPER_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" 2>/dev/null && pwd)"
 _HELPER_SSOT="${SSOT:-$(cd "$_HELPER_DIR/../.." 2>/dev/null && pwd)}"
 if ! command -v _color_render >/dev/null 2>&1; then
     if [[ -f "$_HELPER_SSOT/core/01-colors.sh" ]]; then
@@ -31,8 +31,8 @@ _ssot_array_items() {
     local _n="${1:-}"
     [[ -n "$_n" ]] || return 1
     if [[ -n "${ZSH_VERSION:-}" ]]; then
-        [[ "${(tP)_n}" == *array* || "${(tP)_n}" == *association* ]] || return 1
-        printf '%s\n' "${(@P)_n}"
+        [[ "$(eval 'echo ${(tP)_n}')" == *array* || "$(eval 'echo ${(tP)_n}')" == *association* ]] || return 1
+        eval 'printf "%s\n" "${(@P)_n}"'
     else
         [[ "$(declare -p "$_n" 2>/dev/null)" =~ ^declare\ -[aA] ]] || return 1
         local -n _ref="$_n"

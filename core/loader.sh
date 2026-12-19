@@ -33,3 +33,10 @@ fgt(){
 	done		
 	(( $# <= 0 )) && gt_lazyload
 }
+
+cpl(){
+	local project_dir="${1:-$nit}"
+	local target="$(dirname "$project_dir")/copilot-worktrees/$(basename "$project_dir")"
+	cd "$target" && pwd
+
+}

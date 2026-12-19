@@ -434,25 +434,12 @@ esac
 export BEP20_BK="${BEP20_BK:-}"
 export POL_BK="${POL_BK:-$BEP20_BK}"
 
-export sim="$DICE_SIM_DIR"
-export mhp="$MATHS_HELPER_DIR"
-export CODETRANS_DIR="${CODETRANS_DIR:-$PROJECTS_DIR/codetrans}"
-export agt="$HOME/agent"
-export wbot="$PROJECTS_DIR/whatsapp-gateway"
-export cupid="$PROJECTS_DIR/whatsapp-gateway"
-export bd_proxy="$PROJECTS_DIR/bedrock-mantle-proxy"
-export dice_dir="$PROJECTS_DIR/dice-dashboard"
-export ddb="$dice_dir"
-export cupid_dir="$HOME/projects/cupid-gateway"
-export cpd="$cupid_dir"
+
+# -- projectx env moved to 001-project-env.sh
+_check -f "$ssot/core/001-project-env.sh" "source" 2>/dev/null
 
 
 
-if command -v rc >/dev/null 2>&1; then
-    export bn_always="\` $(rc b "αℓways ωith γσυ")  ❤️"
-else
-    export bn_always="\` αℓways ωith γσυ  ❤️"
-fi
 
 # ── Google Cloud / Gemini Enterprise defaults ──
 export GOOGLE_CLOUD_PROJECT="${GOOGLE_CLOUD_PROJECT:-gen-lang-client-0021900495}"
