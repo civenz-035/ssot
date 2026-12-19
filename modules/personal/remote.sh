@@ -15,12 +15,12 @@ get_pid() {
 }
 
 # ฟังก์ชันเช็ค Port ถ้ายังไม่มี PID ให้สั่งรันคำสั่งที่กำหนด
-ensure_port_running() {
+check_port() {
     local port=$1
     shift
     local start_cmd="$@"
 
-    local pid=$(get_port_pid "$port")
+    local pid=$(get_pid "$port")
 
     if [ -z "$pid" ]; then
         echo "[Port $port] ไม่พบโปรเซส กำลังสั่งรัน: $start_cmd"
