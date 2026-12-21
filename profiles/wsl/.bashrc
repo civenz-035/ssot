@@ -15,3 +15,6 @@ fi
 
 # Hermes Agent command
 case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) export PATH="$HOME/.local/bin:$PATH" ;; esac
+
+# maths-helper (mth, slv, calc, solve)
+[ -f "/home/ubuntu/projects/maths-helper/maths.sh" ] && source "/home/ubuntu/projects/maths-helper/maths.sh"

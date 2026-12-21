@@ -9,3 +9,6 @@ export MY_DEVICE="${MY_DEVICE:-wsl}"
 export SSOT="${SSOT:-$HOME/projects/ssot}"
 
 [[ -f "$SSOT/profiles/_common/zshrc.zsh" ]] && source "$SSOT/profiles/_common/zshrc.zsh"
+
+# maths-helper (mth, slv, calc, solve)
+[ -f "/home/ubuntu/projects/maths-helper/maths.sh" ] && source "/home/ubuntu/projects/maths-helper/maths.sh"
