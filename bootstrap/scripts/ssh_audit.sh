@@ -252,12 +252,19 @@ get_file_perm() {
 audit_permissions() {
     log_section "1. SSH Directory & File Permissions Audit"
 
+    local is_windows_fs=false
+    if [[ "$JOE_ENV" == "GIT-BASH" || "$JOE_ENV" == "MSYS2" || "${OSTYPE:-}" == msys* || "${OSTYPE:-}" == cygwin* ]]; then
+        is_windows_fs=true
+    fi
+
     # 1.1 เช็คไดเรกทอรี ~/.ssh
     if [[ -d "$SSH_DIR" ]]; then
         local perm
         perm="$(get_file_perm "$SSH_DIR")"
         if [[ "$perm" == "700" ]]; then
             log_pass "~/.ssh directory exists with secure permissions ($perm)"
+        elif [[ "$is_windows_fs" == "true" ]]; then
+            log_pass "~/.ssh directory exists (Windows NTFS uses ACLs; POSIX stat shows $perm)"
         else
             log_fail "~/.ssh permission is $perm (Required: 700)"
         fi
@@ -284,6 +291,8 @@ audit_permissions() {
         perm="$(get_file_perm "$CONFIG_FILE")"
         if [[ "$perm" == "600" ]]; then
             log_pass "~/.ssh/config exists with secure permissions ($perm)"
+        elif [[ "$is_windows_fs" == "true" ]]; then
+            log_pass "~/.ssh/config exists (Windows NTFS uses ACLs; POSIX stat shows $perm)"
         else
             log_warn "~/.ssh/config permission is $perm (Recommended: 600)"
         fi
@@ -291,7 +300,7 @@ audit_permissions() {
         log_warn "~/.ssh/config does not exist yet"
     fi
 
-    # 1.4 เช็ค Private Keys permissions (ต้องเป็น 600 เสมอ)
+    # 1.4 เช็ค Private Keys permissions (ต้องเป็น 600 เสมอบน Unix; Windows ใช้ NTFS ACLs)
     if [[ -d "$SSH_DIR" ]]; then
         local priv_key
         while IFS= read -r priv_key; do
@@ -300,6 +309,8 @@ audit_permissions() {
             perm="$(get_file_perm "$priv_key")"
             if [[ "$perm" == "600" ]]; then
                 log_pass "Private key $(basename "$priv_key") has permission ($perm)"
+            elif [[ "$is_windows_fs" == "true" ]]; then
+                log_pass "Private key $(basename "$priv_key") exists (Windows NTFS uses ACLs; POSIX stat shows $perm)"
             else
                 log_fail "Private key $(basename "$priv_key") has insecure permission ($perm) - Required: 600"
             fi
