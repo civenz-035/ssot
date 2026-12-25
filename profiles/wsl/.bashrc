@@ -18,3 +18,6 @@ case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) export PATH="$HOME/.local/bin:$P
 
 # maths-helper (mth, slv, calc, solve)
 [ -f "/home/ubuntu/projects/maths-helper/maths.sh" ] && source "/home/ubuntu/projects/maths-helper/maths.sh"
+
+# ML AI Code CLI
+export PATH="/home/ubuntu/.mlai/bin:$PATH"
