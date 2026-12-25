@@ -4,7 +4,7 @@
 # ============================================================
 # File: tools/node-status.sh
 # Purpose: Verify all registered nodes — identity, connectivity,
-#          SSH reachability, Syncthing status
+#          SSH reachability
 #
 # Usage:
 #   node-status              # full report (all nodes)
@@ -47,7 +47,7 @@ for _arg in "$@"; do
 Usage: node-status [OPTIONS] [<node_name>]
 
   (no args)    Full report — all registered nodes
-  --ssh        Live SSH + Syncthing connectivity test
+  --ssh        Live SSH connectivity test
   --json       Machine-readable JSON output
   --this       Show only this device identity
   <name>       Filter to a single node (e.g. node-status wsl)
@@ -128,22 +128,7 @@ _ssh_check() {
     fi
 }
 
-# ── 7. Syncthing REST ping ──
-_st_check() {
-    local ip="$1" port="$2" key="$3"
-    [[ -z "$ip" || -z "$port" ]] && { echo "no_info"; return; }
-    command -v curl >/dev/null 2>&1 || { echo "no_curl"; return; }
-    local url="http://${ip}:${port}/rest/system/ping"
-    local result
-    if [[ -n "$key" ]]; then
-        result=$(curl -sf --connect-timeout 2 -H "X-API-Key: ${key}" "$url" 2>/dev/null || echo "")
-    else
-        result=$(curl -sf --connect-timeout 2 "$url" 2>/dev/null || echo "")
-    fi
-    [[ "$result" == *"pong"* ]] && echo "online" || echo "offline"
-}
-
-# ── 8. Get node field via variable indirection ──
+# ── 7. Get node field via variable indirection ──
 _get_node_field() {
     local upper="$1" field="$2"
     upper="${upper//-/_}"
@@ -151,12 +136,12 @@ _get_node_field() {
     printf '%s' "${!varname:-}"
 }
 
-# ── 9. JSON accumulator ──
+# ── 8. JSON accumulator ──
 _JSON_OUT=""
 _json_add() {
     local entry
-    entry="$(printf '{"name":"%s","ip":"%s","host":"%s","user":"%s","port":"%s","st_port":"%s","st_id":"%s","ssh":"%s","syncthing":"%s","status":"%s"}' \
-        "$1" "$2" "$3" "$4" "$5" "$6" "${7:0:7}…" "$8" "$9" "${10}")"
+    entry="$(printf '{"name":"%s","ip":"%s","host":"%s","user":"%s","port":"%s","ssh":"%s","status":"%s"}' \
+        "$1" "$2" "$3" "$4" "$5" "$6" "$7")"
     [[ -z "$_JSON_OUT" ]] && _JSON_OUT="$entry" || _JSON_OUT="${_JSON_OUT},${entry}"
 }
 
@@ -184,15 +169,11 @@ _print_node() {
     [[ -f "$node_file" ]] && source "$node_file" 2>/dev/null || true
 
     # Extract identity fields
-    local ip host user port st_port st_key st_id st_url
+    local ip host user port
     ip="$(_get_node_field "$upper" "IP")"
     host="$(_get_node_field "$upper" "HOST")"
     user="$(_get_node_field "$upper" "USER")"
     port="$(_get_node_field "$upper" "PORT")"
-    st_port="$(_get_node_field "$upper" "ST_PORT")"
-    st_key="$(_get_node_field "$upper" "ST_KEY")"
-    st_id="$(_get_node_field "$upper" "ST_ID")"
-    st_url="$(_get_node_field "$upper" "ST_URL")"
 
     # window.node.env uses NODE_WIN_* — special alias
     if [[ ("$name" == "window" || "$name" == "git-bash" || "$name" == "GIT-BASH") && -z "$host" ]]; then
@@ -201,10 +182,6 @@ _print_node() {
         host="$(_get_node_field WIN "HOST")"
         user="$(_get_node_field WIN "USER")"
         port="$(_get_node_field WIN "PORT")"
-        st_port="$(_get_node_field WIN "ST_PORT")"
-        st_key="$(_get_node_field WIN "ST_KEY")"
-        st_id="$(_get_node_field WIN "ST_ID")"
-        st_url="$(_get_node_field WIN "ST_URL")"
     fi
 
     # Node type icon
@@ -240,24 +217,11 @@ _print_node() {
     printf "  ${_D}  │${_Z}  %-16s %s\n"             "SSH user:"    "${user:-—}"
     printf "  ${_D}  │${_Z}  %-16s %s\n"             "SSH port:"    "${port:-—}"
 
-    # ── Syncthing ──
-    if [[ -n "$st_port" || -n "$st_id" ]]; then
-        printf "  ${_D}  ├── Syncthing ─────────────────────────────────────────${_Z}\n"
-        [[ -n "$st_port" ]] && printf "  ${_D}  │${_Z}  %-16s %s\n" "ST Port:"     "$st_port"
-        [[ -n "$st_url"  ]] && printf "  ${_D}  │${_Z}  %-16s ${_D}%s${_Z}\n" "ST URL:" "$st_url"
-        if [[ -n "$st_id" ]]; then
-            printf "  ${_D}  │${_Z}  %-16s ${_D}%s${_Z}\n" "ST Device ID:" "${st_id:0:27}…"
-        fi
-        [[ -n "$st_key" ]] && printf "  ${_D}  │${_Z}  %-16s ${_G}✅ configured${_Z}\n" "ST API Key:" \
-            || printf "  ${_D}  │${_Z}  %-16s ${_Y}— not set${_Z}\n" "ST API Key:"
-    fi
-
     # ── Config completeness ──
     local missing=()
     [[ -z "$ip"    ]] && missing+=("IP")
     [[ -z "$user"  ]] && missing+=("USER")
     [[ -z "$port"  ]] && missing+=("PORT")
-    [[ -z "$st_id" ]] && missing+=("ST_ID")
 
     printf "  ${_D}  ├── Health ────────────────────────────────────────────${_Z}\n"
     if [[ ${#missing[@]} -eq 0 ]]; then
@@ -283,7 +247,7 @@ _print_node() {
     fi
 
     # ── Live SSH test ──
-    local ssh_status="skipped" st_status="skipped"
+    local ssh_status="skipped"
     if [[ "$_OPT_SSH" == "true" ]]; then
         if [[ "$name" == "$_THIS_NODE" ]]; then
             if ss -tln 2>/dev/null | grep -q ":${port:-22} " || pgrep -x sshd >/dev/null 2>&1; then
@@ -306,21 +270,6 @@ _print_node() {
                 printf "  ${_D}  │${_Z}  %-16s ${_D}— missing IP/user/port${_Z}\n" "SSH:"
             fi
         fi
-
-        if [[ -n "$st_port" ]]; then
-            local check_ip="$ip"
-            [[ "$name" == "$_THIS_NODE" ]] && check_ip="127.0.0.1"
-            if [[ -n "$check_ip" ]]; then
-                printf "  ${_D}  │${_Z}  %-16s ${_D}testing…${_Z}\r" "Syncthing:"
-                st_status="$(_st_check "$check_ip" "$st_port" "$st_key")"
-                case "$st_status" in
-                    online)   printf "  ${_D}  │${_Z}  %-16s ${_G}✅ online${_Z}          \n" "Syncthing:" ;;
-                    offline)  printf "  ${_D}  │${_Z}  %-16s ${_R}❌ offline${_Z}\n"           "Syncthing:" ;;
-                    no_curl)  printf "  ${_D}  │${_Z}  %-16s ${_D}— curl not found${_Z}\n"    "Syncthing:" ;;
-                    no_info)  printf "  ${_D}  │${_Z}  %-16s ${_D}— no ST info${_Z}\n"        "Syncthing:" ;;
-                esac
-            fi
-        fi
     fi
 
     # ── Overall status badge ──
@@ -333,8 +282,7 @@ _print_node() {
 
     # JSON accumulate
     if [[ "$_OPT_JSON" == "true" ]]; then
-        _json_add "$name" "$ip" "$host" "$user" "$port" "$st_port" "$st_id" \
-            "$ssh_status" "$st_status" "$health"
+        _json_add "$name" "$ip" "$host" "$user" "$port" "$ssh_status" "$health"
     fi
 
     # Export health counters
