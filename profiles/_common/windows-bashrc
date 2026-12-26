@@ -8,6 +8,31 @@
 # ============================================================
 export SSOT="${SSOT:-$HOME/projects/ssot}"
 
+# Normalize Windows-style SSOT inherited from PowerShell/cmd (e.g. C:\Users\User\ssot)
+# into MSYS POSIX form. Without this, traversing MSYS symlinks/junctions with a
+# backslash path returns EACCES, the profile test below fails silently, and no rc loads
+# (seen in interactive SSH sessions on port 23, where the ForceCommand wrapper is
+# launched through pwsh and inherits its profile's $env:SSOT).
+case "$SSOT" in
+    [A-Za-z]:*|*\\*)
+        if command -v cygpath >/dev/null 2>&1; then
+            _ssot_posix="$(cygpath -u "$SSOT" 2>/dev/null)"
+            [[ -n "$_ssot_posix" ]] && SSOT="$_ssot_posix"
+            unset _ssot_posix
+        fi
+        ;;
+esac
+
+# Resolve junctions/symlinks to the real path. Windows SSH sessions get EACCES
+# when traversing the ~/ssot junction (even with a POSIX path), so the physical
+# path (e.g. ~/projects/ssot) must be used here.
+if command -v readlink >/dev/null 2>&1; then
+    _ssot_real="$(readlink -f "$SSOT" 2>/dev/null)"
+    [[ -n "$_ssot_real" ]] && SSOT="$_ssot_real"
+    unset _ssot_real
+fi
+export SSOT
+
 if [[ -x /usr/bin/pacman || -f /etc/pacman.conf ]]; then
     [[ -f "$SSOT/profiles/msys2/.bashrc" ]] && source "$SSOT/profiles/msys2/.bashrc"
 else
