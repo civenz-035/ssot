@@ -189,7 +189,8 @@ device_resolve() {
         if [ $# -gt 0 ]; then
             printf -v remote_args ' %q' "$@"
         fi
-        ssh git-bash "source \"\${SSOT:-\$HOME/projects/ssot}/modules/personal/remote.sh\" && cloudphone${remote_args}"
+        # Use single quotes for remote command to avoid local expansion issues with Windows paths
+        ssh git-bash 'export SSOT="${SSOT:-$HOME/projects/ssot}" && source "$SSOT/modules/personal/remote.sh" && cloudphone'"${remote_args}"
     fi
 }
 
