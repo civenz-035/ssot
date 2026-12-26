@@ -40,7 +40,6 @@ ssot_link=(
     "$HOME/.local/bin/dashboard"
     "$HOME/.local/bin/env-manager"
     "$HOME/.local/bin/mesh-sync"
-    "$HOME/.local/bin/cltui"
     "$HOME/.local/bin/vault"
     "$HOME/.local/bin/env"
     "$SSOT/.env"

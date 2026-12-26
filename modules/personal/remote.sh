@@ -126,6 +126,9 @@ login_cloudphone() {
     aws login --profile "${NODE_CLOUDPHONE_PROFILE:-cloudphone}" --region "${NODE_CLOUDPHONE_REGION}"
 }
 
+
+
+
 cloudphone() {
     case "$1" in
         -s|--start|start)
@@ -173,4 +176,21 @@ EOF
             ;;
     esac
 }
-alias cph='cloudphone'
+
+
+device_resolve() {
+    # Control node: only 'window' (GIT-BASH) has AWS credentials and cloudphone function
+    # All other devices SSH to window to run cloudphone commands
+    if [[ "${JOE_ENV:-}" == "GIT-BASH" ]]; then
+        cloudphone "$@"
+    else
+        # Remote execution via SSH to git-bash (window control node)
+        local remote_args=""
+        if [ $# -gt 0 ]; then
+            printf -v remote_args ' %q' "$@"
+        fi
+        ssh git-bash "source \"\${SSOT:-\$HOME/projects/ssot}/modules/personal/remote.sh\" && cloudphone${remote_args}"
+    fi
+}
+
+alias cph='device_resolve'

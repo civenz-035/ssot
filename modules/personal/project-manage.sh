@@ -46,7 +46,26 @@ my-pj() {
     done
 }
 
+# desktop app
+app() {
+    local dir="${APP_DIR:-$HOME/projects/noneit-agent}"
+    cd "$dir"
+    case "$1" in
+        run|-rd|--rundav)    
+          
+            npm --prefix desktop start
+            ;;
+        build|-b|--builddir)
 
+            npm --prefix desktop run dist:dir
+            ;;
+        uupack|-u|--unpack)
+            ./desktop/release/win-unpacked/"NoneIT Agent.exe"
+            ;;
+        *) 
+            echo "Usage: app {run|build|unpack}"
+            ;;     
+    esac
+}
 
 #declare -p BEDROCK_PROXY_HOST | cut -d' ' -f3
-
