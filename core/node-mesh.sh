@@ -125,8 +125,10 @@ ssot_node_norm() {
         t|tm|term)              printf '%s' "termux"; return 0 ;;
         w)                      printf '%s' "wsl";    return 0 ;;
         w2)                     printf '%s' "wsl2";   return 0 ;;
-        tw|win|windows|gb|gitbash) printf '%s' "window"; return 0 ;;
+        tw|win|windows)         printf '%s' "window"; return 0 ;;
+        gb|gitbash)             printf '%s' "git-bash"; return 0 ;;
         m|mm)                   printf '%s' "mumu";   return 0 ;;
+        m2|msys)                printf '%s' "msys2";  return 0 ;;
         o|op)                   printf '%s' "oppo";   return 0 ;;
         r|rd)                   printf '%s' "redmi";  return 0 ;;
         ac|ax)                  printf '%s' "acodex"; return 0 ;;
@@ -169,7 +171,7 @@ ssot_node_resolve() {
     _proto="rsync"
     command -v rsync >/dev/null 2>&1 || _proto="scp"
     case "$_name" in
-        window|mumu|oppo) _proto="scp" ;;   # nodes ที่ไม่มี rsync
+        window|mumu|oppo|git-bash|msys2|redmi) _proto="scp" ;;   # nodes ที่ไม่มี rsync (หรือยังไม่ได้ probe rsync)
     esac
     [[ "${MY_DEVICE:-}" == "$_name" ]] && _local=1
     SSOT_NODE_NAME="$_name";  SSOT_NODE_TAG="$_tag"
@@ -218,8 +220,12 @@ path_to_win() {
     local p="${1:-}"
     # Replace backslashes with slashes
     p="${p//\\//}"
-    # Convert /mnt/c/... -> /c/...
-    p="${p/#\/mnt\/c\//\/c\/}"
+    # Convert /mnt/<drive>/... -> /<drive>/... (any drive letter)
+    if [[ "$p" == /mnt/[a-zA-Z]/* ]]; then
+        local drive="${p:5:1}"
+        drive="$(echo "$drive" | tr '[:upper:]' '[:lower:]')"
+        p="/${drive}/${p:7}"
+    fi
     # Convert C:/... or c:/... -> /c/...
     if [[ "$p" =~ ^[a-zA-Z]:/(.*) ]]; then
         local drive="${p:0:1}"
@@ -233,8 +239,12 @@ path_to_win() {
 path_to_wsl() {
     local p="${1:-}"
     p="${p//\\//}"
-    # Convert /c/... -> /mnt/c/...
-    p="${p/#\/c\//\/mnt\/c\/}"
+    # Convert /<drive>/... -> /mnt/<drive>/... (any drive letter)
+    if [[ "$p" == /[a-zA-Z]/* ]]; then
+        local drive="${p:1:1}"
+        drive="$(echo "$drive" | tr '[:upper:]' '[:lower:]')"
+        p="/mnt/${drive}/${p:3}"
+    fi
     # Convert C:/... -> /mnt/c/...
     if [[ "$p" =~ ^[a-zA-Z]:/(.*) ]]; then
         local drive="${p:0:1}"
@@ -249,11 +259,13 @@ path_to_wsl() {
 resolve_remote_path() {
     local node="${1:-}"
     local path="${2:-}"
-    case "$node" in
-        w|win|window|WINDOW|gb|git-bash|msys2|MSYS2)
+    local node_lc
+    node_lc="$(printf '%s' "$node" | tr '[:upper:]' '[:lower:]')"
+    case "$node_lc" in
+        w|win|window|gb|gitbash|git-bash|m2|msys|msys2)
             path_to_win "$path"
             ;;
-        wsl|WSL|wsl2|WSL2)
+        wsl|wsl2)
             path_to_wsl "$path"
             ;;
         *)
