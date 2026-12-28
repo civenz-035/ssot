@@ -79,53 +79,6 @@ d(){
 }
 
 
-gclone() {
-    local proj="${1:-ssot}"
-    
-    # เลื่อน argument เพื่อดึงตัวถัดไปมาใช้
-    # หากมีการส่ง $1 มา ให้ตัด $1 ทิ้ง เพื่อให้ $@ เหลือเฉพาะค่าที่จะส่งต่อให้ installer
-    [ $# -gt 0 ] && shift
-
-    local dir=""
-    local url=""
-    local installer=""
-
-    case "$proj" in
-        ssot|-ssot|--SSOT)
-            dir="$HOME/projects/ssot"
-            url="https://github.com/civenz-035/ssot.git"
-            installer="$dir/bootstrap/install.sh"
-            ;;
-        mhp|-mhp|--maths-helper)
-            dir="$HOME/.maths-helper"
-            url="https://github.com/civenz-035/maths-helper.git"
-            installer="$dir/install.sh"
-            ;;
-        sim|-sim|--simulator)
-            dir="${PROJECTS_DIR:-$HOME/projects}/simulator"
-            url="https://github.com/civenz-035/math-simulator.git"
-            installer="$dir/install.sh"
-            ;;
-        *)
-            echo "Error: Unknown project '$proj'" >&2
-            return 1
-            ;;
-    esac
-
-    if ! command -v git >/dev/null 2>&1; then
-        echo "Error: git is not installed." >&2
-        return 1
-    fi
-
-    if [ -d "$dir" ]; then
-        echo "Directory '$dir' already exists. Updating via git pull..."
-        git -C "$dir" pull && bash "$installer" "$@"
-    else
-        echo "Cloning $proj into$dir..."
-        git clone "$url" "$dir" && perm "$installer" && bash "$installer" "$@"
-    fi
-}
-
 multi_git_manager() {
     local selected_projects=()
     local git_args=()
@@ -134,6 +87,7 @@ multi_git_manager() {
     local ssot_dir="${SSOT_DIR:-$HOME/projects/ssot}"
     local simulator_dir="${DICE_SIM_DIR:-${sim:-${PROJECTS_DIR:-$HOME/projects}/simulator}}"
     local maths_dir="${MATHS_HELPER_DIR:-$HOME/.maths-helper}"
+    local cpd_dir="${CUPID_DIR:-$HOME/projects/cupid-gateway}"
 
     # 1. คัดแยกชื่อโปรเจกต์
     while [[ $# -gt 0 ]]; do
@@ -150,6 +104,10 @@ multi_git_manager() {
                 selected_projects+=("maths-helper:$maths_dir")
                 shift
                 ;;
+            -cpd|--cupid|cupid)
+                selected_projects+=("cupid-gateway:$cpd_dir")
+                shift
+                ;;    
             -a|--all|all)
                 selected_projects=(
                     "ssot:$ssot_dir"
@@ -567,7 +525,7 @@ sound_cut_(){
 
 gcommit() {
     local msg="${1:-chore: auto update}"
-    local projects=("whatsapp-gateway" "bedrock-mantle-proxy" "personal-agent" "dice-dashboard")
+    local projects=("whatsapp-gateway" "bedrock-mantle-proxy" "noneit-agent" "dice-dashboard")
     local proj project_dir
 
     for proj in "${projects[@]}"; do

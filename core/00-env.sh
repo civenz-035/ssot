@@ -219,7 +219,7 @@ export bin="$HOME/.local/bin"
 export pc_bin="$hpc/.local/bin"
 export wsl_bin="$hwsl/.local/bin"
 export wsl2_bin="$hwsl2/.local/bin"
-export agent_dir="$PROJECTS_DIR/personal-agent"
+export agent_dir="$PROJECTS_DIR/noneit-agent"
 export agd="$agent_dir"
 
 

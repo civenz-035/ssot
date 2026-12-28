@@ -1,5 +1,13 @@
 #!/bin/bash
 
+if [[ -n "${BASH_SOURCE[0]:-}" ]]; then
+    _LAZY_LOAD_FILE="${BASH_SOURCE[0]}"
+elif [[ -n "${ZSH_VERSION:-}" ]]; then
+    _LAZY_LOAD_FILE="${(%):-%x}"
+fi
+
+_l() { _C -f --exclude "$_LAZY_LOAD_FILE" "$@"; }
+
 pkg(){
     _C -f pkg_manager &&
     pkg_manager "$@"
@@ -8,13 +16,13 @@ pkg(){
 p(){
     unset -f p &&
     echo 'loading p' &&
-    _C -f p &&
+    _C -f --exclude "$_LAZY_LOAD_FILE" p &&
     p "$@"
 }
 
 ssh_(){
     unset -f ssh_
-    _C -q -f ssh_ && ssh_ "$@"
+    _C -q -f --exclude "$_LAZY_LOAD_FILE" ssh_ && ssh_ "$@"
 }
 
 gg(){
@@ -25,6 +33,12 @@ gg(){
 
 gt(){
     unset -f gt
-    _C -q -f "gt"
+    _C -q -f --exclude "$_LAZY_LOAD_FILE" "gt"
     gt "$@"
 }
+
+adb-helper(){
+    unset -f adb-helper
+    _l adb-helper && adb-helper "$@"
+}
+

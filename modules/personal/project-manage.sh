@@ -51,7 +51,7 @@ app() {
     local dir="${APP_DIR:-$HOME/projects/noneit-agent}"
     cd "$dir"
     case "$1" in
-        run|-rd|--rundav)    
+        run|-r|--rundav)    
           
             npm --prefix desktop start
             ;;
@@ -69,3 +69,16 @@ app() {
 }
 
 #declare -p BEDROCK_PROXY_HOST | cut -d' ' -f3
+
+#- copy app.apk from pc to termux
+
+app-send(){
+ 
+    local app_dir="/c/Users/User/Downloads"
+    local apk="$1"
+    local dest="termux:$htm"
+     [[ -f "$apk" ]] || { echo "not found: $apk"; return 1; }
+    scp "$apk" "$dest"
+    echo "copied $(basename "$apk") to termux"
+
+}

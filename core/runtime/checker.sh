@@ -113,23 +113,66 @@ _check_pkg() {
 _check_one_func() {
     local func="${1:-}"
     local context="${2:-${SSOT:-${repository:-$HOME/projects/ssot}}}"
+    shift 2 2>/dev/null || shift $#
+    local -a excludes=("$@")
+    local -a exclude_args=()
+    if (( ${#excludes[@]} > 0 )); then
+        local _ex
+        for _ex in "${excludes[@]}"; do
+            [[ -n "$_ex" ]] && exclude_args+=(--exclude "$_ex")
+        done
+    fi
+
     if [[ -z "$func" ]]; then return 1; fi
     if _is_func_loaded "$func"; then return 0; fi
 
     # prefer canonical auto-loader when interactive
     if [[ -t 0 ]] && typeset -f auto_source >/dev/null 2>&1; then
         _vlog "⚠️  [_check_ -f] '$func' not loaded — attempting auto_source..."
-        auto_source "$func" "$context"
+        auto_source "$func" "$context" "${exclude_args[@]}"
         return $?
     fi
 
     # non-interactive: single-match auto-source only, multi-match = fail
     _vlog "🔍 [_check_ -f] Searching for '$func' in '$context'..."
     if [[ -n "$context" && -d "$context" ]]; then
+        local -a norm_excludes=()
+        if (( ${#excludes[@]} > 0 )); then
+            local _ex_item _ex_abs
+            for _ex_item in "${excludes[@]}"; do
+                [[ -z "$_ex_item" ]] && continue
+                norm_excludes+=("$_ex_item")
+                _ex_abs="$(realpath "$_ex_item" 2>/dev/null || readlink -f "$_ex_item" 2>/dev/null || true)"
+                [[ -n "$_ex_abs" && "$_ex_abs" != "$_ex_item" ]] && norm_excludes+=("$_ex_abs")
+            done
+        fi
+
         local -a _matches=()
-        local _hit
+        local _hit _hit_abs _skip _ne
         while IFS= read -r _hit; do
-            [[ -n "$_hit" ]] && _matches+=("$_hit")
+            [[ -n "$_hit" ]] || continue
+            _skip=0
+            if (( ${#norm_excludes[@]} > 0 )); then
+                for _ne in "${norm_excludes[@]}"; do
+                    if [[ "$_hit" == "$_ne" ]]; then
+                        _skip=1
+                        break
+                    fi
+                done
+                if (( ! _skip )); then
+                    _hit_abs="$(realpath "$_hit" 2>/dev/null || readlink -f "$_hit" 2>/dev/null || true)"
+                    if [[ -n "$_hit_abs" ]]; then
+                        for _ne in "${norm_excludes[@]}"; do
+                            if [[ "$_hit_abs" == "$_ne" ]]; then
+                                _skip=1
+                                break
+                            fi
+                        done
+                    fi
+                fi
+            fi
+            (( _skip )) && continue
+            _matches+=("$_hit")
         done < <(_ssot_func_files "$func" "$context")
         if [[ ${#_matches[@]} -eq 1 ]]; then
             # shellcheck disable=SC1090
@@ -160,11 +203,40 @@ _check_func_safe() {
     fi
 
     local context=""
-    # 1. Parse optional -d / --dir flag
-    if [[ "${1:-}" == "-d" || "${1:-}" == "--dir" ]]; then
-        context="${2:-}"
-        shift 2 || true
-    fi
+    local -a _excludes=()
+    local -a _positional=()
+
+    # 1. Parse optional -d/--dir and -e/--exclude/--skip flags anywhere
+    while [[ $# -gt 0 ]]; do
+        case "$1" in
+            -d|--dir)
+                context="${2:-}"
+                shift 2 || shift $#
+                ;;
+            -e|--exclude|--skip)
+                if [[ -n "${2:-}" ]]; then
+                    _excludes+=("$2")
+                fi
+                shift 2 || shift $#
+                ;;
+            --exclude=*|--skip=*)
+                _excludes+=("${1#*=}")
+                shift
+                ;;
+            --)
+                shift
+                while [[ $# -gt 0 ]]; do
+                    _positional+=("$1")
+                    shift
+                done
+                ;;
+            *)
+                _positional+=("$1")
+                shift
+                ;;
+        esac
+    done
+    set -- "${_positional[@]}"
 
     # 2. Detect context directory if passed as last argument
     # zsh-safe: ${!#} is bash-only (returns 0 under zsh). Use ${@: -1}.
@@ -204,7 +276,7 @@ _check_func_safe() {
         if _is_func_loaded "$func"; then
             continue
         fi
-        if ! _check_one_func "$func" "$context"; then
+        if ! _check_one_func "$func" "$context" "${_excludes[@]}"; then
             overall_rc=1
         fi
     done
@@ -394,7 +466,7 @@ _check_(){
             fi
             _check_JOE_ENV "$@"
             ;;
-        -f|--FUNCTION)  _check_func_safe "$@" ;;
+        -f|--FUNCTION)  _check_func_safe  "$@" ;;
         -r|--run)
             local _target_fn="${1:-}"
             shift || true

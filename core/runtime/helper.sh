@@ -425,14 +425,56 @@ _check_JOE_ENV() {
 
 # find_unsource_func — ค้นหาไฟล์ที่มี function นั้น
 # รองรับ: single result (return path) / multi result (interactive picker)
-# Usage: find_unsource_func <func_name> [search_dir]
+# Usage: find_unsource_func <func_name> [search_dir] [--exclude <file>]...
+#        find_unsource_func [--exclude <file>]... <func_name> [search_dir]
 
 find_unsource_func() {
-    local func_name="$1"
-    local search_dir="${2:-${SSOT:-${repository:-$HOME}}}"
+    local func_name=""
+    local search_dir=""
+    local -a excludes=()
+
+    while [[ $# -gt 0 ]]; do
+        case "$1" in
+            -e|--exclude|--skip)
+                if [[ -z "${2:-}" ]]; then
+                    echo "Error: $1 requires a file path" >&2
+                    return 1
+                fi
+                excludes+=("$2")
+                shift 2
+                ;;
+            --exclude=*|--skip=*)
+                excludes+=("${1#*=}")
+                shift
+                ;;
+            --)
+                shift
+                break
+                ;;
+            *)
+                if [[ -z "$func_name" ]]; then
+                    func_name="$1"
+                elif [[ -z "$search_dir" ]]; then
+                    search_dir="$1"
+                fi
+                shift
+                ;;
+        esac
+    done
+
+    while [[ $# -gt 0 ]]; do
+        if [[ -z "$func_name" ]]; then
+            func_name="$1"
+        elif [[ -z "$search_dir" ]]; then
+            search_dir="$1"
+        fi
+        shift
+    done
+
+    search_dir="${search_dir:-${SSOT:-${repository:-$HOME}}}"
 
     if [ -z "$func_name" ]; then
-        echo "Usage: find_unsource_func <function_name> [directory]" >&2
+        echo "Usage: find_unsource_func <function_name> [directory] [--exclude <file>]..." >&2
         return 1
     fi
 
@@ -441,13 +483,46 @@ find_unsource_func() {
         return 1
     fi
 
+    local -a norm_excludes=()
+    if (( ${#excludes[@]} > 0 )); then
+        local _ex _ex_abs
+        for _ex in "${excludes[@]}"; do
+            [[ -z "$_ex" ]] && continue
+            norm_excludes+=("$_ex")
+            _ex_abs="$(realpath "$_ex" 2>/dev/null || readlink -f "$_ex" 2>/dev/null || true)"
+            [[ -n "$_ex_abs" && "$_ex_abs" != "$_ex" ]] && norm_excludes+=("$_ex_abs")
+        done
+    fi
+
     _vlog "🔍 Searching for function '$func_name' in '$search_dir'..."
 
     # shared scanner (word-boundary match; skips .git/node_modules/.cache/backups)
     local -a matches=()
-    local _hit
+    local _hit _hit_abs _skip _ex_item
     while IFS= read -r _hit; do
-        [[ -n "$_hit" ]] && matches+=("$_hit")
+        [[ -n "$_hit" ]] || continue
+        _skip=0
+        if (( ${#norm_excludes[@]} > 0 )); then
+            for _ex_item in "${norm_excludes[@]}"; do
+                if [[ "$_hit" == "$_ex_item" ]]; then
+                    _skip=1
+                    break
+                fi
+            done
+            if (( ! _skip )); then
+                _hit_abs="$(realpath "$_hit" 2>/dev/null || readlink -f "$_hit" 2>/dev/null || true)"
+                if [[ -n "$_hit_abs" ]]; then
+                    for _ex_item in "${norm_excludes[@]}"; do
+                        if [[ "$_hit_abs" == "$_ex_item" ]]; then
+                            _skip=1
+                            break
+                        fi
+                    done
+                fi
+            fi
+        fi
+        (( _skip )) && continue
+        matches+=("$_hit")
     done < <(_ssot_func_files "$func_name" "$search_dir")
 
     case "${#matches[@]}" in
@@ -484,7 +559,47 @@ find_unsource_func() {
 }
 alias fus='find_unsource_func'
 auto_source() {
-    local func="${1:-}"
+    local func=""
+    local search_dir=""
+    local -a exclude_args=()
+
+    while [[ $# -gt 0 ]]; do
+        case "$1" in
+            -e|--exclude|--skip)
+                if [[ -z "${2:-}" ]]; then
+                    echo "Error: $1 requires a file path" >&2
+                    return 1
+                fi
+                exclude_args+=(--exclude "$2")
+                shift 2
+                ;;
+            --exclude=*|--skip=*)
+                exclude_args+=(--exclude "${1#*=}")
+                shift
+                ;;
+            --)
+                shift
+                break
+                ;;
+            *)
+                if [[ -z "$func" ]]; then
+                    func="$1"
+                elif [[ -z "$search_dir" ]]; then
+                    search_dir="$1"
+                fi
+                shift
+                ;;
+        esac
+    done
+
+    while [[ $# -gt 0 ]]; do
+        if [[ -z "$func" ]]; then
+            func="$1"
+        elif [[ -z "$search_dir" ]]; then
+            search_dir="$1"
+        fi
+        shift
+    done
 
     [[ -n "$func" ]] || {
         echo "Error: Please provide function name" >&2
@@ -495,7 +610,7 @@ auto_source() {
     _is_func_loaded "$func" && return 0
 
     local script_path
-    script_path="$(find_unsource_func "$func" "${2:-${SSOT:-$repository}}")" || return 1
+    script_path="$(find_unsource_func "$func" "${search_dir:-${SSOT:-$repository}}" "${exclude_args[@]}")" || return 1
 
     [[ -n "$script_path" ]] || {
         echo "Error: Function '$func' not found" >&2
