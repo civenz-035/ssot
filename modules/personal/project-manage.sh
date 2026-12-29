@@ -82,3 +82,19 @@ app-send(){
     echo "copied $(basename "$apk") to termux"
 
 }
+
+
+par(){
+    
+    local host="${1:-dice-lab}"
+    local port="${2:-8000}"
+    local url="http://${host}:${port}"
+    local venv=".venv/bin/python3"
+    if [[ $JOE_ENV == GIT-BASH ]]; then
+        venv=".venv/Scripts/python"
+    fi
+    local nit="${nit:-$HOME/projects/noneit-agent}"
+    cd $nit
+    "$venv" -m par --url "$url"
+    
+}
