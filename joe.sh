@@ -100,6 +100,8 @@ ssot_load() {
         "$SSOT/plugins/joe_theme/plugin.sh"
         "$SSOT/modules/file-manager/00-fm-loader.sh"
         "$SSOT/modules/personal"/*.sh
+        "$SSOT/modules/dev"/*.sh
+
     )
     _check -f "eager_files" "source" 2>/dev/null
 

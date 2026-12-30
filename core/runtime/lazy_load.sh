@@ -42,3 +42,7 @@ adb-helper(){
     _l adb-helper && adb-helper "$@"
 }
 
+wtf(){
+    unset -f wtf
+    _l wtf && wtf "$@"
+}

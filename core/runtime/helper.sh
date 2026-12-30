@@ -425,16 +425,21 @@ _check_JOE_ENV() {
 
 # find_unsource_func — ค้นหาไฟล์ที่มี function นั้น
 # รองรับ: single result (return path) / multi result (interactive picker)
-# Usage: find_unsource_func <func_name> [search_dir] [--exclude <file>]...
-#        find_unsource_func [--exclude <file>]... <func_name> [search_dir]
+# Usage: find_unsource_func <func_name> [search_dir] [--exclude <file>]... [--first]
+#        find_unsource_func [--exclude <file>]... [--first] <func_name> [search_dir]
 
 find_unsource_func() {
     local func_name=""
     local search_dir=""
+    local auto_pick=0
     local -a excludes=()
 
     while [[ $# -gt 0 ]]; do
         case "$1" in
+            -f|--first|--auto)
+                auto_pick=1
+                shift
+                ;;
             -e|--exclude|--skip)
                 if [[ -z "${2:-}" ]]; then
                     echo "Error: $1 requires a file path" >&2
@@ -535,6 +540,17 @@ find_unsource_func() {
             ;;
         *)
             _vlog "🔀 Found ${#matches[@]} files containing '$func_name':"
+            if (( auto_pick )); then
+                local _first
+                if [[ -n "${ZSH_VERSION:-}" ]]; then
+                    _first="${matches[1]}"
+                else
+                    _first="${matches[0]}"
+                fi
+                _vlog "⚡ Auto-selecting first match: $_first"
+                echo "$_first"
+                return 0
+            fi
             if command -v fzf >/dev/null 2>&1; then
                 local selected
                 selected=$(printf '%s\n' "${matches[@]}" | \
@@ -610,7 +626,7 @@ auto_source() {
     _is_func_loaded "$func" && return 0
 
     local script_path
-    script_path="$(find_unsource_func "$func" "${search_dir:-${SSOT:-$repository}}" "${exclude_args[@]}")" || return 1
+    script_path="$(find_unsource_func --first "$func" "${search_dir:-${SSOT:-$repository}}" "${exclude_args[@]}")" || return 1
 
     [[ -n "$script_path" ]] || {
         echo "Error: Function '$func' not found" >&2
@@ -619,7 +635,7 @@ auto_source() {
 
     # สั่ง source ไฟล์สคริปต์ที่เจอ
     if source "$script_path"; then
-        _vlog "✅ Sourced (${CURRENT_SHELL:-$_SHELL}): $script_path"
+        _vlog "✅ Sourced (${CURRENT_SHELL:-${_SHELL:-unknown}}): $script_path"
     else
         echo "❌ Failed to source: $script_path" >&2
         return 1

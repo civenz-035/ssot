@@ -275,3 +275,10 @@ fword() {
     grep -rnii "$word" "${@:-.}:?"
 }
 
+find_files(){
+    local pattern="${1:?"Usage: find_files <pattern> [dir]"}"
+    #"host.*usercivenz|usercivenz.*host"
+   local dir="${2:-.}"
+   grep -rlEi --exclude-dir={.git,.venv,node_modules,__pycache__} "$pattern" "$dir"
+
+}
