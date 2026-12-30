@@ -70,7 +70,7 @@ alias node-status='bash "${SSOT:-$HOME/projects/ssot}/bootstrap/nodes/node-statu
 alias nodestatus='bash "${SSOT:-$HOME/projects/ssot}/bootstrap/nodes/node-status.sh"'
 alias ns='bash "${SSOT:-$HOME/projects/ssot}/bootstrap/nodes/node-status.sh"'
 alias ssh-audit='bash "${SSOT:-$HOME/projects/ssot}/bootstrap/scripts/ssh_audit.sh"'
-alias ssd-dir='cd $SSH_DIR && pwd'
+alias ssh-dir='cd $SSH_DIR && pwd'
 
 # ── 6. AWS Management (SSOT-based) ──
 alias aws-clean='aws_profile_cleanup'
