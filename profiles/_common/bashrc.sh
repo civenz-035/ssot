@@ -62,7 +62,6 @@ if [[ $- == *i* && -f "$HOME/.local/share/blesh/ble.sh" && -z "${BLE_VERSION-}" 
         esac
         ble-attach 2>/dev/null
         echo "[ble.sh] Line editor enabled with autocomplete!"
-        enable_ble=1
     }
     
     # Auto-load if in full mode
@@ -186,4 +185,60 @@ if [[ $- == *i* && "${SSOT_SHOW_BANNER:-0}" == "1" && -z "${SSOT_QUIET_LOGIN:-}"
         source "$SSOT/core/banner.sh" 2>/dev/null && ssot_welcome 2>/dev/null || true
     fi
 fi
+
+# ── 4. Shell Reload Helpers (pp / qpp / epp) ──
+refresh_shell() {
+    local mode="full"
+    local rc_file="$HOME/.bashrc"
+    local shell_bin="bash"
+
+    if [[ -n "${ZSH_VERSION:-}" ]]; then
+        rc_file="$HOME/.zshrc"
+        shell_bin="zsh"
+    fi
+
+    while (( $# > 0 )); do
+        case "$1" in
+            -q|--quick) mode="quick"; shift ;;
+            -e|--exec)  mode="exec"; shift ;;
+            -h|--help)
+                printf '%s\n' \
+                    "Usage: refresh_shell [-q|--quick] [-e|--exec]" \
+                    "  pp          ล้างจอ + reload shell ใหม่" \
+                    "  qpp (-q)    source rc ใหม่แบบไม่ล้างจอ" \
+                    "  epp (-e)    ล้างจอ + exec $shell_bin ใหม่ทั้งโปรเซส"
+                return 0
+                ;;
+            *) shift ;;
+        esac
+    done
+
+    case "$mode" in
+        quick)
+            if [[ -f "$rc_file" ]]; then
+                source "$rc_file"
+            else
+                source "$SSOT/joe.sh"
+            fi
+            ;;
+        exec)
+            clear
+            exec "$shell_bin"
+            ;;
+        full)
+            clear
+            unset _COMMON_BANNER_SHOWN
+            if [[ -f "$rc_file" ]]; then
+                source "$rc_file"
+            else
+                source "$SSOT/joe.sh"
+            fi
+            ;;
+    esac
+}
+alias pp='refresh_shell'
+alias qpp='refresh_shell -q'
+alias epp='refresh_shell -e'
+
 unset _SSOT_RC_LOADING _JOE_LOADED_IN_RC
+

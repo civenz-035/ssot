@@ -156,59 +156,6 @@ ssot_load_all() {
     source "$SSOT/modules/file-manager/bash-manager.sh" 2>/dev/null
 }
 
-# ── 4. Shell Reload Helpers (pp / qpp / epp) ──
-refresh_shell() {
-    local mode="full"
-    local rc_file="$HOME/.bashrc"
-    local shell_bin="bash"
-
-    if [[ -n "${ZSH_VERSION:-}" ]]; then
-        rc_file="$HOME/.zshrc"
-        shell_bin="zsh"
-    fi
-
-    while (( $# > 0 )); do
-        case "$1" in
-            -q|--quick) mode="quick"; shift ;;
-            -e|--exec)  mode="exec"; shift ;;
-            -h|--help)
-                printf '%s\n' \
-                    "Usage: refresh_shell [-q|--quick] [-e|--exec]" \
-                    "  pp          ล้างจอ + reload shell ใหม่" \
-                    "  qpp (-q)    source rc ใหม่แบบไม่ล้างจอ" \
-                    "  epp (-e)    ล้างจอ + exec $shell_bin ใหม่ทั้งโปรเซส"
-                return 0
-                ;;
-            *) shift ;;
-        esac
-    done
-
-    case "$mode" in
-        quick)
-            if [[ -f "$rc_file" ]]; then
-                source "$rc_file"
-            else
-                source "$SSOT/joe.sh"
-            fi
-            ;;
-        exec)
-            clear
-            exec "$shell_bin"
-            ;;
-        full)
-            clear
-            unset _COMMON_BANNER_SHOWN
-            if [[ -f "$rc_file" ]]; then
-                source "$rc_file"
-            else
-                source "$SSOT/joe.sh"
-            fi
-            ;;
-    esac
-}
-alias pp='refresh_shell'
-alias qpp='refresh_shell -q'
-alias epp='refresh_shell -e'
 
 # ── 5. Startup Execution ──
 ssot_load
