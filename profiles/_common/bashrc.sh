@@ -62,6 +62,7 @@ if [[ $- == *i* && -f "$HOME/.local/share/blesh/ble.sh" && -z "${BLE_VERSION-}" 
         esac
         ble-attach 2>/dev/null
         echo "[ble.sh] Line editor enabled with autocomplete!"
+        
     }
     
     # Auto-load if in full mode

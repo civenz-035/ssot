@@ -222,6 +222,10 @@ ssot_load
             fi
             ;;
     esac
+
+   [[ -z "${BLE_VERSION-}" ]] && declare -F ble >/dev/null && ble
+
+
 } >/dev/null 2>&1
 
 # Disable nounset after load (ble.sh compatibility)
