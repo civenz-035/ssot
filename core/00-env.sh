@@ -253,6 +253,7 @@ export pfmumu="${SSOT}/profiles/mumu"
 export pfoppo="${SSOT}/profiles/oppo"
 export pfredmi="${SSOT}/profiles/redmi"
 export pfwin="${SSOT}/profiles/git-bash"
+export SSH_DIR="$HOME/.ssh"
 # ============================================================
 # SupperBoom env
 # ============================================================

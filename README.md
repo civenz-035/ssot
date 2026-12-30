@@ -114,3 +114,11 @@ ssot/
 ## 📝 License
 
 Personal use — Joe's private command center.
+
+# ตั้งค่า username ใหม่ (Arch/WSL)
+useradd -m -G wheel -s /bin/bash <username>
+passwd <username>
+
+# powershell รัน
+
+wsl -d archlinux -u root -- bash -c "id <username> && cat /etc/wsl.conf"
