@@ -204,7 +204,7 @@ ok "Environment: $JOE_ENV (MY_DEVICE=${MY_DEVICE:-auto})"
 # ============================================================
 # git must already be available (user installs it manually before clone).
 # This stage uses pkg_manager.sh to install remaining deps universally.
-# Supported: TERMUX/MUMU (pkg), WSL/LINUX (apt), ACODEX (apk), GIT-BASH (pacman/winget)
+# Supported: TERMUX/MUMU (pkg), WSL/WSL2/LINUX (pacman/apt-get/apk/dnf/zypper), ACODEX (apk), GIT-BASH (pacman/winget)
 
 log "Stage 1: Installing essential packages"
 
@@ -261,7 +261,23 @@ _install_pkg() {
                 pkg install -y "$t_pkg" 2>/dev/null || warn "  pkg install $pkg failed"
                 ;;
             WSL|WSL2)
-                sudo apt-get install -y "$pkg" 2>/dev/null || warn "  apt install $pkg failed"
+                if command -v pacman >/dev/null 2>&1; then
+                    if [[ "${EUID:-$(id -u)}" -eq 0 ]]; then
+                        pacman -S --needed --noconfirm "$pkg" 2>/dev/null || warn "  pacman install $pkg failed"
+                    else
+                        sudo pacman -S --needed --noconfirm "$pkg" 2>/dev/null || warn "  pacman install $pkg failed"
+                    fi
+                elif command -v apt-get >/dev/null 2>&1; then
+                    sudo apt-get install -y "$pkg" 2>/dev/null || warn "  apt install $pkg failed"
+                elif command -v dnf >/dev/null 2>&1; then
+                    sudo dnf install -y "$pkg" 2>/dev/null || warn "  dnf install $pkg failed"
+                elif command -v apk >/dev/null 2>&1; then
+                    apk add "$pkg" 2>/dev/null || warn "  apk add $pkg failed"
+                elif command -v zypper >/dev/null 2>&1; then
+                    sudo zypper --non-interactive install "$pkg" 2>/dev/null || warn "  zypper install $pkg failed"
+                else
+                    warn "  No supported package manager found for $JOE_ENV — install $pkg manually"
+                fi
                 ;;
             USERLAND )
                 sudo apt install -y "$pkg" 2>/dev/null || warn "  apt install $pkg failed"
@@ -291,7 +307,19 @@ if [[ "$_need_pkg_update" == "true" ]]; then
             pkg update -y 2>/dev/null || warn "pkg update failed (non-fatal)"
             ;;
         WSL|WSL2)
-            sudo apt-get update -qq 2>/dev/null || warn "apt update failed (non-fatal)"
+            if command -v pacman >/dev/null 2>&1; then
+                if [[ "${EUID:-$(id -u)}" -eq 0 ]]; then
+                    pacman -Syu --noconfirm 2>/dev/null || warn "pacman sync/upgrade failed (non-fatal)"
+                else
+                    sudo pacman -Syu --noconfirm 2>/dev/null || warn "pacman sync/upgrade failed (non-fatal)"
+                fi
+            elif command -v apt-get >/dev/null 2>&1; then
+                sudo apt-get update -qq 2>/dev/null || warn "apt update failed (non-fatal)"
+            elif command -v apk >/dev/null 2>&1; then
+                apk update 2>/dev/null || warn "apk update failed (non-fatal)"
+            elif command -v zypper >/dev/null 2>&1; then
+                sudo zypper --non-interactive refresh 2>/dev/null || warn "zypper refresh failed (non-fatal)"
+            fi
             ;;
         ACODEX)
             apk update 2>/dev/null || warn "apk update failed (non-fatal)"
