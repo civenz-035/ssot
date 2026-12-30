@@ -223,8 +223,7 @@ ssot_load
             ;;
     esac
 
-   [[ -z "${BLE_VERSION-}" ]] && declare -F ble >/dev/null && ble
-
+   [[ -z "$enable_ble" ]] && ble 2>/dev/null || true
 
 } >/dev/null 2>&1
 
