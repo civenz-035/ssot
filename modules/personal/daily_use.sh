@@ -527,7 +527,7 @@ gcommit() {
     local msg="${1:-chore: auto update}"
     local projects=("whatsapp-gateway" "bedrock-mantle-proxy" "noneit-agent" "dice-dashboard")
     local proj project_dir
-
+    
     for proj in "${projects[@]}"; do
         project_dir="$HOME/$proj"
         [[ -d "$project_dir/.git" ]] || { echo "⚠️  Skip $proj (not a git repo)"; continue; }
@@ -543,4 +543,3 @@ gcommit() {
         git -C "$project_dir" push
     done
 }
-

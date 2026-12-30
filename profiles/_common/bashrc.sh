@@ -242,3 +242,5 @@ alias epp='refresh_shell -e'
 
 unset _SSOT_RC_LOADING _JOE_LOADED_IN_RC
 
+unset SSOT_NO_BLESH
+SSOT_MODE=full
