@@ -61,13 +61,11 @@ if [[ $- == *i* && -f "$HOME/.local/share/blesh/ble.sh" && -z "${BLE_VERSION-}" 
                 ;;
         esac
         ble-attach 2>/dev/null
-        echo "[ble.sh] Line editor enabled with autocomplete!"
+        #echo "[ble.sh] Line editor enabled with autocomplete!"
     }
     
-    # Auto-load if in full mode
-    if [[ "${SSOT_NO_BLESH:-}" != "1" && "${SSOT_MODE:-}" == "full" ]]; then
-        ble
-    fi
+ 
+    
 fi
 
 # ── 5. Bash Completion (lazy by default) ──
@@ -209,18 +207,12 @@ refresh_shell() {
                     "  epp (-e)    ล้างจอ + exec $shell_bin ใหม่ทั้งโปรเซส"
                 return 0
                 ;;
-            *) shift ;;
+            *) echo "Unknown option: $1" >&2; return 1 ;;
         esac
     done
 
     case "$mode" in
-        quick)
-            if [[ -f "$rc_file" ]]; then
-                source "$rc_file"
-            else
-                source "$SSOT/joe.sh"
-            fi
-            ;;
+        quick) source "$SSOT/joe.sh" ;;
         exec)
             clear
             exec "$shell_bin"
@@ -243,4 +235,5 @@ alias epp='refresh_shell -e'
 unset _SSOT_RC_LOADING _JOE_LOADED_IN_RC
 
 unset SSOT_NO_BLESH
+ble
 #SSOT_MODE=full

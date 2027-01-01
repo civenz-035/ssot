@@ -170,7 +170,7 @@ ssot_load
             ;;
     esac
 
-   [[ -z "$enable_ble" ]] && ble 2>/dev/null || true
+   [[ -z "$enable_ble" ]] && ble || true
 
 } >/dev/null 2>&1
 

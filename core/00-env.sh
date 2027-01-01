@@ -115,9 +115,10 @@ case "$JOE_ENV" in
          export PYTHON_BIN="$HOME/AppData/Local/Programs/Python/Python39/python"
          export hpc="$HOME"
          export HLX="//wsl.localhost/archlinux/home/civenz"
+         
          ;;
     *)
-				 export HTM="/data/data/com.termux/files/home"
+		 export HTM="/data/data/com.termux/files/home"
          export PYTHON_VENV="$htm/.dash_venv/bin/activate"
          export NODE_HOST="linux"
          ;;
@@ -175,6 +176,12 @@ case "$JOE_ENV" in
         export home="$HOME"
         export MAIN_SYNC_DIR="$hpc/DESKTOP/main_sync"
         export SSH_PORT=2223
+        ;;
+    LINUX)
+        export DASHBOARD_DIR="$HOME/dashboard"
+        export home="$HOME"
+        export MAIN_SYNC_DIR="$HOME/main_sync"
+        export SSH_PORT=25
         ;;
     GIT-BASH|MSYS2)
         export DASHBOARD_DIR="$HWSL2/dashboard"
