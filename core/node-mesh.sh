@@ -50,7 +50,7 @@ fi
 
 # Canonical Tailscale IPs (Fallback if DNS/MagicDNS is slow)
 export TAILSCALE_IP_TERMUX=100.110.26.16
-export TAILSCALE_IP_WINDOW=100.69.181.45
+export TAILSCALE_IP_WINDOW=100.69.224.4
 export TAILSCALE_IP_WSL=100.80.195.120
 export TAILSCALE_IP_MUMU=100.100.176.94
 export TAILSCALE_IP_OPPO=100.82.29.18
@@ -131,6 +131,7 @@ ssot_node_norm() {
         r|rd)                   printf '%s' "redmi";  return 0 ;;
         ac|ax)                  printf '%s' "acodex"; return 0 ;;
         deb|debian)             printf '%s' "debian"; return 0 ;;
+        l|lx|arch)              printf '%s' "linux";  return 0 ;;
     esac
     # 3) unique prefix  เช่น "gcl" → gcloud, "cs" → cs-…
     _hits=""

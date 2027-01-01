@@ -65,6 +65,155 @@ _pm_default_bin() {
     esac
 }
 
+# Package name mapping: auto-detect correct name per package manager
+# Format: _pm_alias_<canonical_name>="apt:name|pacman:name|apk:name|..."
+_pm_alias() {
+    local pkg="$1"
+    local pm="$2"  # apt, pacman, apk, dnf, zypper, brew, winget, termux
+    local alias
+    
+    case "$pkg" in
+        # GitHub CLI
+        gh)
+            case "$pm" in
+                pacman)  printf 'github-cli' ;;
+                apt)     printf 'gh' ;;
+                apk)     printf 'github-cli' ;;
+                dnf)     printf 'gh' ;;
+                zypper)  printf 'gh' ;;
+                brew)    printf 'gh' ;;
+                winget)  printf 'GitHub.cli' ;;
+                termux)  printf 'gh' ;;
+                *)       printf '%s' "$pkg" ;;
+            esac
+            ;;
+        # fd (file finder)
+        fd|fd-find)
+            case "$pm" in
+                apt)     printf 'fd-find' ;;
+                pacman)  printf 'fd' ;;
+                apk)     printf 'fd' ;;
+                dnf)     printf 'fd-find' ;;
+                zypper)  printf 'fd' ;;
+                brew)    printf 'fd' ;;
+                termux)  printf 'fd' ;;
+                *)       printf 'fd' ;;
+            esac
+            ;;
+        # ripgrep
+        rg|ripgrep)
+            case "$pm" in
+                apt)     printf 'ripgrep' ;;
+                pacman)  printf 'ripgrep' ;;
+                apk)     printf 'ripgrep' ;;
+                termux)  printf 'ripgrep' ;;
+                *)       printf 'ripgrep' ;;
+            esac
+            ;;
+        # bat (cat clone)
+        bat)
+            case "$pm" in
+                apt)     printf 'bat' ;;
+                pacman)  printf 'bat' ;;
+                apk)     printf 'bat' ;;
+                termux)  printf 'bat' ;;
+                *)       printf 'bat' ;;
+            esac
+            ;;
+        # exa/eza (ls alternative)
+        exa|eza)
+            case "$pm" in
+                apt)     printf 'eza' ;;
+                pacman)  printf 'eza' ;;
+                apk)     printf 'eza' ;;
+                termux)  printf 'eza' ;;
+                brew)    printf 'eza' ;;
+                *)       printf 'eza' ;;
+            esac
+            ;;
+        # fzf (fuzzy finder)
+        fzf)
+            case "$pm" in
+                apt)     printf 'fzf' ;;
+                pacman)  printf 'fzf' ;;
+                apk)     printf 'fzf' ;;
+                termux)  printf 'fzf' ;;
+                brew)    printf 'fzf' ;;
+                *)       printf 'fzf' ;;
+            esac
+            ;;
+        # jq (JSON processor)
+        jq)
+            case "$pm" in
+                apt)     printf 'jq' ;;
+                pacman)  printf 'jq' ;;
+                apk)     printf 'jq' ;;
+                termux)  printf 'jq' ;;
+                brew)    printf 'jq' ;;
+                *)       printf 'jq' ;;
+            esac
+            ;;
+        # lazygit
+        lazygit)
+            case "$pm" in
+                pacman)  printf 'lazygit' ;;
+                apt)     printf 'lazygit' ;;
+                apk)     printf 'lazygit' ;;
+                termux)  printf 'lazygit' ;;
+                brew)    printf 'lazygit' ;;
+                *)       printf 'lazygit' ;;
+            esac
+            ;;
+        # neovim
+        nvim|neovim)
+            case "$pm" in
+                apt)     printf 'neovim' ;;
+                pacman)  printf 'neovim' ;;
+                apk)     printf 'neovim' ;;
+                termux)  printf 'neovim' ;;
+                brew)    printf 'neovim' ;;
+                *)       printf 'neovim' ;;
+            esac
+            ;;
+        # zoxide (smart cd)
+        zoxide|zox)
+            case "$pm" in
+                apt)     printf 'zoxide' ;;
+                pacman)  printf 'zoxide' ;;
+                apk)     printf 'zoxide' ;;
+                termux)  printf 'zoxide' ;;
+                brew)    printf 'zoxide' ;;
+                *)       printf 'zoxide' ;;
+            esac
+            ;;
+        # starship (prompt)
+        starship)
+            case "$pm" in
+                pacman)  printf 'starship' ;;
+                apt)     printf 'starship' ;;
+                apk)     printf 'starship' ;;
+                termux)  printf 'starship' ;;
+                brew)    printf 'starship' ;;
+                *)       printf 'starship' ;;
+            esac
+            ;;
+        # delta (git diff)
+        delta|git-delta)
+            case "$pm" in
+                pacman)  printf 'git-delta' ;;
+                apt)     printf 'git-delta' ;;
+                termux)  printf 'git-delta' ;;
+                brew)    printf 'git-delta' ;;
+                *)       printf 'git-delta' ;;
+            esac
+            ;;
+        # Default: return original package name
+        *)
+            printf '%s' "$pkg"
+            ;;
+    esac
+}
+
 _pm_install_unix() {
     local do_update="$1"
     local apt_pkg="$2"
@@ -166,14 +315,15 @@ EOF
     [[ -z "$bin" ]] && bin="$(_pm_default_bin "$pkg")"
 
     # ---- parse overrides "key=value,key=value" (bash + zsh safe) ----
-    local apt_pkg="$pkg"
-    local pacman_pkg="$pkg"
-    local apk_pkg="$pkg"
-    local termux_pkg="$pkg"
-    local dnf_pkg="$pkg"
-    local zypper_pkg="$pkg"
-    local brew_pkg="$pkg"
-    local winget_pkg="$pkg"
+    # First apply auto-alias, then allow overrides to override
+    local apt_pkg="$(_pm_alias "$pkg" apt)"
+    local pacman_pkg="$(_pm_alias "$pkg" pacman)"
+    local apk_pkg="$(_pm_alias "$pkg" apk)"
+    local termux_pkg="$(_pm_alias "$pkg" termux)"
+    local dnf_pkg="$(_pm_alias "$pkg" dnf)"
+    local zypper_pkg="$(_pm_alias "$pkg" zypper)"
+    local brew_pkg="$(_pm_alias "$pkg" brew)"
+    local winget_pkg="$(_pm_alias "$pkg" winget)"
 
     [[ "$pkg" == "openssl" ]] && termux_pkg="openssl-tool"
 
