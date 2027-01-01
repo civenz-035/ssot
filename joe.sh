@@ -173,6 +173,6 @@ ssot_load
  
 
 } >/dev/null 2>&1
- ble || true
+ 
 # Disable nounset after load (ble.sh compatibility)
 set +u
