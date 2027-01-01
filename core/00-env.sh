@@ -75,7 +75,7 @@ case "$JOE_ENV" in
          export NODE_HOST="acodex"
          ;;
 	WSL)
-				 export HTM="/data/data/com.termux/files/home"
+		 export HTM="/data/data/com.termux/files/home"
          export HERMES_DIR="$HOME/.hermes"
          export PYTHON_VENV="$HOME/.venv/bin/activate"
          export NODE_HOST="wsl"
@@ -86,15 +86,22 @@ case "$JOE_ENV" in
          export hpc="/mnt/c/Users/User"
          ;;
     WSL2)
-
-				 export HTM="/data/data/com.termux/files/home"		
+		 export HTM="/data/data/com.termux/files/home"
          export HERMES_DIR="$HOME/.hermes"
          export PYTHON_VENV="$HOME/.venv/bin/activate"
-         export NODE_HOST="wsl2"
+         export NODE_HOST="wsl"
+         export WIN_PATH="/mnt/"
+         export HWSL="$HOME"
+         export HWSL2="unseen"
+         export PYTHON_BIN="$HOME/.local/bin/python3"
+         export hpc="/mnt/c/Users/User"
+         ;;
+    LINUX)
+		 export HTM="/data/data/com.termux/files/home"		
+         export NODE_HOST="linux"
          export WIN_PATH="/mnt/"
          export HWSL="unseen"
-         export HWSL2="$HOME"
-         export PYTHON_BIN="$HOME/.local/bin/python3.11"
+         export HLX="$HOME"
          export hpc="/mnt/c/Users/User"
          ;;
     GIT-BASH|MSYS2)
@@ -107,6 +114,7 @@ case "$JOE_ENV" in
          export HWSL2="//wsl.localhost/Ubuntu-22.04/home/joez"
          export PYTHON_BIN="$HOME/AppData/Local/Programs/Python/Python39/python"
          export hpc="$HOME"
+         export HLX="//wsl.localhost/archlinux/home/civenz"
          ;;
     *)
 				 export HTM="/data/data/com.termux/files/home"

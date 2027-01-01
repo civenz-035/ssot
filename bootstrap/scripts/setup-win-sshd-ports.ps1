@@ -3,6 +3,7 @@
 #   Port 22 -> PowerShell (default)
 #   Port 23 -> Git Bash
 #   Port 24 -> MSYS2
+#   Port 25 -> Linux (WSL archlinux)
 # ============================================================
 $ErrorActionPreference = "Stop"
 
@@ -27,8 +28,8 @@ $markerEnd = "# <<< SSOT_MULTI_PORT_END <<<"
 $pattern = "(?s)\r?\n?$([regex]::Escape($markerStart)).*?$([regex]::Escape($markerEnd))\r?\n?"
 $raw = [regex]::Replace($raw, $pattern, "")
 
-# Ensure Port 22, 23, 24 are configured (remove standalone Port 22 line if present to avoid duplicates)
-$raw = [regex]::Replace($raw, "(?m)^Port\s+(22|23|24)\r?\n?", "")
+# Ensure Port 22, 23, 24, 25 are configured (remove standalone Port line if present to avoid duplicates)
+$raw = [regex]::Replace($raw, "(?m)^Port\s+(22|23|24|25)\r?\n?", "")
 $raw = $raw.TrimEnd()
 
 $block = @"
@@ -52,6 +53,7 @@ $finalConfig = @"
 Port 22
 Port 23
 Port 24
+Port 25
 $cleanBody
 
 $markerStart
@@ -60,6 +62,9 @@ Match LocalPort 23
 
 Match LocalPort 24
     ForceCommand $shellWrapper msys2
+
+Match LocalPort 25
+    ForceCommand $shellWrapper linux
 $markerEnd
 "@
 
@@ -73,8 +78,8 @@ if ($LASTEXITCODE -ne 0) {
     exit 1
 }
 
-# Open Windows Firewall for ports 23 and 24
-foreach ($p in @(23, 24)) {
+# Open Windows Firewall for ports 23, 24, and 25
+foreach ($p in @(23, 24, 25)) {
     $ruleName = "OpenSSH-Server-In-TCP-$p"
     if (-not (Get-NetFirewallRule -Name $ruleName -ErrorAction SilentlyContinue)) {
         New-NetFirewallRule -Name $ruleName -DisplayName "OpenSSH SSH Server (Port $p)" -Enabled True -Direction Inbound -Protocol TCP -Action Allow -LocalPort $p | Out-Null
@@ -83,5 +88,5 @@ foreach ($p in @(23, 24)) {
 }
 
 Restart-Service sshd -Force
-Write-Host "Windows sshd restarted successfully on ports 22, 23, 24!" -ForegroundColor Green
-netstat -ano | Select-String ":(22|23|24)\s"
+Write-Host "Windows sshd restarted successfully on ports 22, 23, 24, 25!" -ForegroundColor Green
+netstat -ano | Select-String ":(22|23|24|25)\s"
