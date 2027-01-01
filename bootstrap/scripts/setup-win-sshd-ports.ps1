@@ -1,4 +1,4 @@
-# ============================================================
+﻿# ============================================================
 # setup-win-sshd-ports.ps1 — Configure Windows OpenSSH for
 #   Port 22 -> PowerShell (default)
 #   Port 23 -> Git Bash
@@ -14,7 +14,7 @@ if (-not $isAdmin) {
 }
 
 $sshdConfig = "C:\ProgramData\ssh\sshd_config"
-$shellWrapper = "C:\Users\User\ssot\bootstrap\scripts\win-ssh-shell.cmd"
+$shellWrapper = "C:\Users\User\projects\ssot\bootstrap\scripts\win-ssh-shell.cmd"
 $backup = "$sshdConfig.bak.$(Get-Date -Format 'yyyyMMdd_HHmmss')"
 
 Copy-Item $sshdConfig $backup -Force
@@ -82,6 +82,6 @@ foreach ($p in @(23, 24)) {
     }
 }
 
-Restart-Service sshd
+Restart-Service sshd -Force
 Write-Host "Windows sshd restarted successfully on ports 22, 23, 24!" -ForegroundColor Green
 netstat -ano | Select-String ":(22|23|24)\s"
