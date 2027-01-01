@@ -49,9 +49,9 @@ export TERM="${TERM:-xterm-256color}"
 
 # ── 4. Bash Line Editor (ble.sh — optional for autocomplete/history) ──
 # Eager load if SSOT_NO_BLESH != 1, otherwise manual `blesh` command
-if [[ $- == *i* && -f "$HOME/.local/share/blesh/ble.sh" && -z "${BLE_VERSION-}" ]]; then
+#if [[ $- == *i* && -f "$HOME/.local/share/blesh/ble.sh" && -z "${BLE_VERSION-}" ]]; then
     ble() {
-        unset -f ble blesh 2>/dev/null
+        unset -f blesh 2>/dev/null
         source "$HOME/.local/share/blesh/ble.sh" --attach=none
         case "${JOE_ENV:-}" in
             TERMUX|MUMU|OPPO|ACODEX)
@@ -62,11 +62,13 @@ if [[ $- == *i* && -f "$HOME/.local/share/blesh/ble.sh" && -z "${BLE_VERSION-}" 
         esac
         ble-attach 2>/dev/null
         #echo "[ble.sh] Line editor enabled with autocomplete!"
+        enable_ble="true"
+        
     }
     
  
     
-fi
+#fi
 
 # ── 5. Bash Completion (lazy by default) ──
 if [[ "${SSOT_BASH_COMPLETION:-}" == "1" || "${SSOT_MODE:-}" == "full" ]]; then
@@ -235,5 +237,5 @@ alias epp='refresh_shell -e'
 unset _SSOT_RC_LOADING _JOE_LOADED_IN_RC
 
 unset SSOT_NO_BLESH
-ble
+
 #SSOT_MODE=full

@@ -170,9 +170,9 @@ ssot_load
             ;;
     esac
 
-   [[ -z "$enable_ble" ]] && ble || true
+ 
 
 } >/dev/null 2>&1
-
+ ble || true
 # Disable nounset after load (ble.sh compatibility)
 set +u

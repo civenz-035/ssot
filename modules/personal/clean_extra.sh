@@ -248,3 +248,87 @@ link_all(){
         fi
     done
 }
+
+# STAGE 4 — Wire Shell Profile
+# ============================================================
+link-shell() {
+    local profile_name src_rc rc
+    local -a shell_rcs
+
+    if [[ -z "${1:-}" ]]; then
+        echo "Usage: link-shell <profile>" >&2
+        return 1
+    fi
+    if [[ -z "${SSOT:-}" ]]; then
+        echo "Error: SSOT is not set" >&2
+        return 1
+    fi
+
+    profile_name=$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]')
+    local profile_dir="$SSOT/profiles/$profile_name"
+
+    case "$profile_name" in
+        wsl|wsl2|git-bash|msys2|dice-lab|acodex|userland|linux)
+            shell_rcs=("$HOME/.bashrc" "$HOME/.zshrc")
+            ;;
+        *)
+            shell_rcs=("$HOME/.zshrc" "$HOME/.bashrc")
+            ;;
+    esac
+
+    for rc in "${shell_rcs[@]}"; do
+        src_rc="$profile_dir/$(basename "$rc")"
+        if [[ ! -e "$src_rc" && ! -L "$src_rc" ]]; then
+            echo "skip: missing $src_rc"
+            continue
+        fi
+        rm -f -- "$rc" && echo "deleted $rc"
+        ln -sf -- "$src_rc" "$rc" && echo "done link $rc"
+    done
+}
+_link_profile() {
+    local target="$1"
+    local src="$2"
+    local use_copy="${3:-false}"
+    
+    [[ ! -f "$src" ]] && return 0
+    
+    # Guard: auto-strip CRLF from source template if present
+    if grep -q $'\r' "$src" 2>/dev/null; then
+        sed -i 's/\r$//' "$src" 2>/dev/null || true
+    fi
+    
+    # Windows: use copy instead of symlink (ln -s doesn't work properly)
+    if [[ "$use_copy" == "true" ]] || [[ "$JOE_ENV" == "MSYS2" ]] || [[ "$JOE_ENV" == "GIT-BASH" ]]; then
+        if [[ -f "$target" ]] && [[ ! -L "$target" ]]; then
+            local bak="${target}.bak.$(date +%s)"
+            cp "$target" "$bak" 2>/dev/null || true
+            warn "Backed up existing $target → $bak"
+        fi
+        cp -f "$src" "$target"
+        ok "$target → $src (copied)"
+        return 0
+    fi
+    
+    # Unix: use symlink
+    if [[ -L "$target" ]]; then
+        local curr
+        curr="$(readlink "$target")"
+        if [[ "$curr" == "$src" ]]; then
+            ok "$target already linked to correct profile"
+            return 0
+        else
+            rm -f "$target"
+            ln -sf "$src" "$target"
+            ok "$target re-linked → $src"
+            return 0
+        fi
+    elif [[ -f "$target" ]]; then
+        local bak="${target}.bak.$(date +%s)"
+        cp "$target" "$bak"
+        warn "Backed up existing $target → $bak"
+        rm -f "$target"  # Must remove before ln -sf can replace regular file
+    fi
+    ln -sf "$src" "$target"
+    ok "$target → $src (symlinked)"
+}
