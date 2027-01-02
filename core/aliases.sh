@@ -31,7 +31,7 @@ alias hpc='cd "$hpc"'
 
 # ── 3. System & File Manager ──
 alias ktmux='tmux kill-server'
-ll() { fm lsa "$@"; }
+
 
 # Syncthing (WSL)
 alias s-start="(syncthing serve --gui-address=0.0.0.0:${NODE_WSL_ST_PORT:-8385} &)"
