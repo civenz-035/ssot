@@ -46,3 +46,11 @@ wtf(){
     unset -f wtf
     _l wtf && wtf "$@"
 }
+
+fm(){
+	unset -f fm
+	_l "fm" 
+	fm "$@"
+}
+
+ll() { fm lsa "$@"; }
